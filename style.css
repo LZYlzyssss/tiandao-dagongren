@@ -3326,3 +3326,72 @@ img{ -webkit-user-drag:none;user-select:none; }
 @supports (height:100dvh){
   .login-wrap{max-height:94dvh}
 }
+
+/* ================= 回合行动栏 / 架势条 / 招式演出（战斗回合制改造） ================= */
+.act-bar{
+  background:linear-gradient(135deg,#fbf0df 0%,#f5e0c8 55%,#efd6bb 100%);
+  border:2px solid var(--cinnabar);border-radius:10px;
+  padding:10px 12px 12px;box-shadow:0 6px 18px rgba(60,30,20,.16);
+  position:relative;
+}
+.act-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;
+  font-size:13px;color:var(--ink-soft);letter-spacing:1px}
+.act-round{font-family:var(--font-brush);color:var(--cinnabar-deep);font-size:15px;letter-spacing:2px}
+.act-intent{position:static!important}
+.act-tip{font-size:12px;opacity:.78}
+.chain-pill{margin-left:auto;font-size:12px;color:#7a4a12;
+  background:linear-gradient(180deg,#f7e2b0,#efd08c);border:1px solid #c9a25a;
+  border-radius:999px;padding:1px 9px;letter-spacing:1px}
+.act-row{display:flex;gap:8px;flex-wrap:wrap}
+.act-row-sm{margin-top:8px}
+.abtn{
+  flex:0 0 auto;min-width:64px;
+  font-family:var(--font-brush);font-size:15px;letter-spacing:2px;
+  color:var(--ink);background:#fdf6e8;border:1px solid rgba(43,38,32,.4);
+  border-radius:6px;padding:7px 12px;cursor:pointer;
+  transition:transform .12s,box-shadow .12s,background .12s;
+  box-shadow:0 2px 0 rgba(43,38,32,.12);
+}
+.abtn:hover{background:#fffaf0;transform:translateY(-1px)}
+.abtn:active{transform:translateY(1px) scale(.985)}
+.abtn-main{background:linear-gradient(180deg,#e8b65a,#d99a34);color:#3a2408;border-color:#b57e1f}
+.abtn-skill{background:linear-gradient(180deg,#efe1f7,#e2d0ef);border-color:var(--purple);color:#4a2d63}
+.abtn-gold{background:linear-gradient(180deg,#ffe6a8,#f2c96b);border-color:#b98a2a;animation:goldPulse 1.6s infinite}
+.abtn-ghost{color:var(--ink-soft);background:transparent;border-style:dashed}
+.abtn-toggle{font-size:13px;letter-spacing:1px;min-width:auto;padding:5px 10px;color:var(--ink-soft)}
+.abtn-toggle.on{color:#2e6f9e;border-color:#2e6f9e;background:#eaf3fa}
+.abtn .abn{display:inline-block;margin-left:4px;font-size:11px;background:rgba(43,38,32,.14);
+  border-radius:8px;padding:0 6px;vertical-align:1px}
+.abtn.confirm-flee{background:#f7d9d3;border-color:var(--cinnabar);color:var(--cinnabar-deep)}
+.act-sub{margin-top:8px}
+.act-sub:empty{display:none}
+@keyframes goldPulse{0%,100%{box-shadow:0 0 0 rgba(232,182,90,0)}50%{box-shadow:0 0 12px rgba(232,182,90,.75)}}
+
+/* 架势（破防）条 */
+.poise-bar{position:relative;height:4px;margin:4px 0 2px;background:rgba(43,38,32,.14);border-radius:3px;overflow:hidden}
+.poise-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9b8b6a,#c8b184);transition:width .28s ease}
+.poise-bar.broken{background:rgba(192,60,46,.18);animation:poiseBreak 1s infinite}
+.poise-bar.broken i{background:var(--cinnabar)}
+@keyframes poiseBreak{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* 招式名横掠 */
+.skill-call{
+  position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);
+  z-index:8;pointer-events:none;white-space:nowrap;
+  font-family:var(--font-brush);font-size:clamp(24px,7vw,44px);letter-spacing:6px;
+  color:var(--cinnabar-deep);
+  text-shadow:0 2px 10px rgba(242,233,212,.95),0 0 24px rgba(255,255,255,.7);
+  animation:skillCall .95s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes skillCall{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}
+  26%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
+  70%{opacity:1;transform:translate(-52%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-58%,-50%) scale(.98)}
+}
+
+/* 出手位移（命中瞬间配合闪白/溅墨） */
+.fig-player.lunge{animation:lungeL .42s cubic-bezier(.2,.9,.3,1)}
+.fig-foe.lunge{animation:lungeR .42s cubic-bezier(.2,.9,.3,1)}
+@keyframes lungeL{0%{transform:translateX(0)}35%{transform:translateX(34px) scale(1.03)}55%{transform:translateX(30px) scale(1.04)}100%{transform:translateX(0)}}
+@keyframes lungeR{0%{transform:translateX(0)}35%{transform:translateX(-34px) scale(1.03)}55%{transform:translateX(-30px) scale(1.04)}100%{transform:translateX(0)}}

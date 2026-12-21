@@ -76,8 +76,6 @@ const UI = {
   view:'office',     // office | mission | battle | settle
   tab:'desk',        // desk(案牍) | cult(修行) | yamen(神衙) | shop(商铺) | equip(装备) | me(我的)
   rt:null,           // 下凡运行时 {order, mid, node, ctx, lastResult}
-  _momentResolve:null,
-
   toast(msg){
     const t=h('div','toast',msg); $('toastLayer').appendChild(t);
     setTimeout(()=>t.remove(),2300);
@@ -2448,6 +2446,7 @@ const UI = {
           <div class="finfo">
             <div class="finfo-top"><span class="fig-name">${B.e.name}</span><span class="intent-bubble" id="eIntent"></span></div>
             ${fbarHTML('e', B.e.hpLabel)}
+            <div class="poise-bar" id="ePoiseWrap" title="架势：打空即破防，敌硬直一回合且受伤加重"><i id="ePoise"></i></div>
             <div class="fstatus" id="eStatus"></div>
           </div>
         </div>
@@ -2480,12 +2479,21 @@ const UI = {
     $('bRound').textContent=B.round;
     setBar('p',B.p.hp,B.p.maxHp,B.p.mp,B.p.maxMp,B.p.shield);
     setBar('e',B.e.hp,B.e.maxHp);
+    /* 架势条：破防进度（崩解时高亮） */
+    const pw=$('ePoiseWrap');
+    if(pw){
+      const pb=$('ePoise');
+      const maxp=Math.max(1,B.e.poiseMax||1);
+      pb.style.width=Math.max(0,Math.min(100,(B.e.poise/maxp)*100))+'%';
+      pw.classList.toggle('broken',(B.e.broken||0)>0);
+    }
     const fst=(cls,txt)=>`<span class="fst fst-${cls}">${txt}</span>`;
     $('pStatus').innerHTML=[
       B.p.shield>0?fst('shield',`光盾 ${B.p.shield}`):'',
       B.p.mp<B.p.maxMp?fst('mp',`神力 ${B.p.mp}`):''
     ].join('');
     $('eStatus').innerHTML=[
+      B.e.broken>0?fst('stun','架势崩解'):'',
       B.e.burn>0?fst('burn',`燃烧 ${B.e.burn} 回合`):'',
       B.e.stun>0?fst('stun',`震骇 ${B.e.stun} 回合`):'',
       (B.e.vulnTurns>0||B.e.vulnFixed>1)?fst('vuln','破绽'):''
@@ -2555,60 +2563,81 @@ const UI = {
     }catch(e){}
   },
 
-  /* 关键时刻：等待玩家抉择（v3：援助五档 / 技能冷却 / 读招克制提示） */
-  battleMoment(B){
+  /* 每回合行动栏：普攻 / 守势 / 神通 / 呼神 / 合击 / 拼命 / 遁走，另带自动托管与节奏倍速 */
+  battleAct(B){
     return new Promise(resolve=>{
-      this._momentResolve=resolve;
-      const slot=$('momentSlot'); if(!slot){ resolve({act:'flee'}); return; }
-      const m=h('div','moment');
-      /* 神明援助：好感 Lv1+（相熟），呼神次数制（相熟1/信重2/莫逆2/生死之交3） */
+      const slot=$('momentSlot'); if(!slot){ resolve({act:'attack'}); return; }
+      const it=B.e.intentNext||B.e.intent||'mixed';
+      const info=INTENT_INFO[it]||INTENT_INFO.mixed;
       const gm=this.mission?this.mission():null;
       const gkey=gm?gm.god:null;
-      const canAid=gkey && B.aidLeft>0 && Game.aidFactor(gkey)>0;
+      const canAid=!!(gkey && B.aidLeft>0 && Game.aidFactor(gkey)>0);
+      const canCombo=canAid && !B.comboUsed && B.e && B.e.hp>0 && B.e.hp/B.e.maxHp<=0.35;
       const aidPct = gkey ? Math.round(Game.aidFactor(gkey)*100) : 0;
       const aidLvName = gkey ? FAVOR_LEVELS[Game.aidLevelOf(gkey)].name : '';
-      /* 神人合击：敌血≤35%、本场未用且尚有呼神次数（威力×1.5，同样耗 1 次） */
-      const canCombo = canAid && !B.comboUsed && B.e && B.e.hp>0 && B.e.hp/B.e.maxHp<=0.35;
-      m.innerHTML=`<h3>关键时刻 · 你当如何？</h3>
-        <div class="m-actions">
-          <button class="btn btn-indigo" id="mCast">祭法宝（催动神格神通）</button>
-          ${canAid?`<button class="btn btn-primary" id="mAid">呼神援助（${GODS[gkey].name}·${GODS[gkey].aid.name} · ${aidLvName}${aidPct}% · 剩${B.aidLeft}次）</button>`:''}
-          ${canCombo?`<button class="btn btn-primary" id="mCombo">神人合击（${GODS[gkey].aid.name}·威力×1.5 · 耗1次）</button>`:''}
-          <button class="btn" id="mBurn">拼命（透支神格，沉睡三日）</button>
-          <button class="btn" id="mWait">凝神接战（见招拆招）</button>
-          <button class="btn btn-ghost" id="mFlee">遁走（保命，委托失败）</button>
-        </div><div id="mSub"></div>`;
-      slot.innerHTML=''; slot.appendChild(m);
+      const chain=B.chain||0;
+      const box=h('div','act-bar');
+      box.innerHTML=`<div class="act-head">
+          <span class="act-round">第 ${B.round} 回合</span>
+          <span class="intent-bubble intent-${it} act-intent">敌 · ${info.name}</span>
+          <span class="act-tip">${info.desc}</span>
+          ${chain>0?`<span class="chain-pill">连携 ×${chain} · 伤害 +${chain*8}%</span>`:''}
+        </div>
+        <div class="act-row">
+          <button class="abtn abtn-main" id="abAtk">普攻</button>
+          <button class="abtn" id="abGuard">守势</button>
+          <button class="abtn abtn-skill" id="abSkill">神通<span class="abn">${B.p.skillIds.length}</span></button>
+          ${canAid?`<button class="abtn" id="abAid" title="${GODS[gkey].aid.name} · ${aidLvName}${aidPct}%">呼神<span class="abn">${B.aidLeft}</span></button>`:''}
+          ${canCombo?`<button class="abtn abtn-gold" id="abCombo">合击</button>`:''}
+          <button class="abtn" id="abBurn">拼命</button>
+          <button class="abtn abtn-ghost" id="abFlee">遁走</button>
+        </div>
+        <div class="act-row act-row-sm">
+          <button class="abtn abtn-toggle${B.auto?' on':''}" id="abAuto">自动托管 · ${B.auto?'开':'关'}</button>
+          <button class="abtn abtn-toggle${B.speed===2?' on':''}" id="abSpeed">节奏 · ${B.speed===2?'快':'常'}</button>
+        </div>
+        <div class="act-sub" id="actSub"></div>`;
+      slot.innerHTML=''; slot.appendChild(box);
       if(typeof Guide!=='undefined') Guide.act('momentOpen');
-      const gdone=v=>{ slot.innerHTML=''; if(typeof Guide!=='undefined') Guide.act('momentDone'); resolve(v); };
+      const done=v=>{ slot.innerHTML=''; if(typeof Guide!=='undefined') Guide.act('momentDone'); resolve(v); };
 
-      $('mWait').onclick=()=>gdone({act:'wait'});
-      /* 遁走：手机端二次确认，防拇指误触（委托失败） */
-      let fleeArmed=false,fleeTimer=null;
-      $('mFlee').onclick=()=>{
-        const btn=$('mFlee');
-        if(!fleeArmed){
-          fleeArmed=true;btn.classList.add('confirm-flee');
-          btn.textContent='再点一次确认遁走（委托将失败）';
-          fleeTimer=setTimeout(()=>{
-            fleeArmed=false;btn.classList.remove('confirm-flee');
-            btn.textContent='遁走（保命，委托失败）';
-          },2500);
+      $('abAtk').onclick=()=>done({act:'attack'});
+      $('abGuard').onclick=()=>done({act:'guard'});
+      if($('abAid')) $('abAid').onclick=()=>done({act:'aid'});
+      if($('abCombo')) $('abCombo').onclick=()=>done({act:'aid',combo:true});
+      /* 自动托管：开启后本场余下回合交由引擎判断（血线治疗 / 打断蓄力 / 守势破绽） */
+      $('abAuto').onclick=()=>{
+        B.auto=!B.auto;
+        try{ localStorage.setItem('td_bt_auto',B.auto?'1':'0'); }catch(e){}
+        if(B.auto){ done({act:'auto'}); return; }
+        const b=$('abAuto'); b.classList.remove('on'); b.textContent='自动托管 · 关';
+      };
+      /* 节奏：常规 / 快（只压演出停顿，不改数值） */
+      $('abSpeed').onclick=()=>{
+        B.speed = B.speed===2?1:2;
+        if(typeof Battle!=='undefined') Battle._speed = B.speed===2?0.45:1;
+        try{ localStorage.setItem('td_bt_speed',String(B.speed)); }catch(e){}
+        const b=$('abSpeed'); b.classList.toggle('on',B.speed===2);
+        b.textContent='节奏 · '+(B.speed===2?'快':'常');
+      };
+      /* 遁走：二次确认防拇指误触（委托失败） */
+      let armed=false,tmr=null;
+      $('abFlee').onclick=()=>{
+        const btn=$('abFlee');
+        if(!armed){
+          armed=true; btn.classList.add('confirm-flee'); btn.textContent='再点确认遁走';
+          tmr=setTimeout(()=>{ armed=false; btn.classList.remove('confirm-flee'); btn.textContent='遁走'; },2500);
           return;
         }
-        clearTimeout(fleeTimer);
-        gdone({act:'flee'});
+        clearTimeout(tmr); done({act:'flee'});
       };
-      if($('mAid')) $('mAid').onclick=()=>gdone({act:'aid'});
-      if($('mCombo')) $('mCombo').onclick=()=>gdone({act:'aid',combo:true});
-      $('mCast').onclick=()=>{
-        const sub=$('mSub'); sub.innerHTML='<div class="skill-list"></div>';
+      /* 神通列表：冷却 / 神力 / 读招克制 */
+      $('abSkill').onclick=()=>{
+        const sub=$('actSub'); sub.innerHTML='<div class="skill-list"></div>';
         const list=sub.firstChild;
         const ids=B.p.skillIds;
-        if(!ids.length){ sub.innerHTML='<div class="section-tip" style="margin-top:8px">你还没有觉醒任何神格神通。可选择凝神接战、拼命或遁走。</div>'; return; }
-        /* 当前意图用于读招克制提示 */
-        const curIntent = B.e.intentNext||B.e.intent||'mixed';
-        const ci = COUNTER[curIntent];
+        if(!ids.length){ sub.innerHTML='<div class="section-tip" style="margin-top:8px">尚未觉醒神格神通：可用普攻、守势、拼命或遁走。</div>'; return; }
+        const ci=COUNTER[it];
         ids.forEach(id=>{
           const g=GODHOODS[id], a=g.active;
           const cd=B.p.cooldowns[id]||0;
@@ -2619,24 +2648,45 @@ const UI = {
             `<b>${g.name}·${a.name}</b> ${cdHtml}${ctrHtml}<br>
              <span style="font-size:12px;color:var(--ink-soft)">${a.desc}</span>`);
           b.disabled = cd>0 || B.p.mp<a.cost;
-          b.onclick=()=>{ slot.innerHTML=''; resolve({act:'cast',id}); };
+          b.onclick=()=>done({act:'cast',id});
           list.appendChild(b);
         });
       };
-      $('mBurn').onclick=()=>{
-        const sub=$('mSub'); sub.innerHTML='<div class="skill-list"></div>';
+      /* 拼命：透支神格 */
+      $('abBurn').onclick=()=>{
+        const sub=$('actSub'); sub.innerHTML='<div class="skill-list"></div>';
         const list=sub.firstChild;
-        if(!Game.s.equipped.length){ sub.innerHTML='<div class="section-tip" style="margin-top:8px">神格盘中空空如也，无格可透支。改选「凝神接战」或「遁走」。</div>'; return; }
+        if(!Game.s.equipped.length){ sub.innerHTML='<div class="section-tip" style="margin-top:8px">神格盘中空空如也，无格可透支。可用普攻、守势或遁走。</div>'; return; }
         Game.s.equipped.forEach(id=>{
           if(Game.s.gh[id].sleep>0) return;
           const g=GODHOODS[id];
           const b=h('button','skill-pick',
             `<b>透支「${g.name}」</b><br><span style="font-size:12px;color:var(--cinnabar)">毁天灭地一击，该神格沉睡 3 日</span>`);
-          b.onclick=()=>{ slot.innerHTML=''; resolve({act:'burn',id}); };
+          b.onclick=()=>done({act:'burn',id});
           list.appendChild(b);
         });
       };
     });
+  },
+
+  /* 招式名演出：大字横掠战场（技能/破势时调用） */
+  announce(text,color){
+    const field=$('battleField'); if(!field||!text) return;
+    field.querySelectorAll('.skill-call').forEach(n=>n.remove());
+    const n=h('div','skill-call');
+    n.textContent=text;
+    if(color) n.style.color=color;
+    field.appendChild(n);
+    setTimeout(()=>n.remove(), 1000);
+  },
+
+  /* 出手位移：player 前冲 / foe 前压，配合命中定格 */
+  lunge(side){
+    const f=$('fig'+(side==='foe'?'Foe':'Player'));
+    if(!f) return;
+    f.classList.remove('lunge'); void f.offsetWidth;
+    f.classList.add('lunge');
+    setTimeout(()=>f.classList.remove('lunge'), 420);
   },
 };
 

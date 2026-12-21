@@ -4,7 +4,7 @@
   共鸣（耗神/控制/灼烧/真伤/治疗护盾）· 免死被动 · 四系克制
   接口：Battle.run(node, ctx) -> 'win' | 'flee' | 'dead'
   ============================================================ */
-const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const sleep = ms => new Promise(r=>setTimeout(r, ms*((typeof Battle!=='undefined'&&Battle._speed)||1)));
 const rnd = (a,b)=> a + Math.random()*(b-a);
 const clamp = (v,a,b)=> Math.max(a,Math.min(b,v));
 
@@ -45,6 +45,7 @@ const Battle = {
       zhanshen: !!st.zhanshen,
       sets: st.sets||{},
       saves: (st.saves||[]).map(sv=>({...sv, used:false})),
+      guard:false,
     };
     /* 可催动的觉醒神格（含融合） */
     p.skillIds = s.equipped.filter(id=>s.gh[id] && s.gh[id].awakened && s.gh[id].sleep<=0);
@@ -73,9 +74,13 @@ const Battle = {
       burnFx:t.burnFx||'黑焰', hpLabel:t.hpLabel||'气血', deathFx:t.deathFx||'黑烟',
       burn:0, burnDmg:0, stun:0, vulnTurns:0, vulnFixed: ctx.enemyVuln?1.5:1,
       shielding:false, charging:false,
+      poise:0, poiseMax:0, broken:0,
       phase:1,
     };
     e.hp = e.maxHp;
+    /* 架势值：约两成半气血量，打空即架势崩解（硬直一回合 + 易伤） */
+    e.poiseMax = Math.max(30, Math.round(e.maxHp*0.24));
+    e.poise = e.poiseMax;
     /* 意图选择器 */
     const rollIntent = (enemy)=>{
       const base=enemy.intent||'mixed';
@@ -96,11 +101,18 @@ const Battle = {
     let _aidG0=null;
     try{ const _gm=(typeof UI!=='undefined'&&UI.mission)?UI.mission():null; _aidG0=_gm?_gm.god:null; }catch(_){}
     const B = {
-      p,e, round:0, log:[], momentsUsed:0,
+      p,e, round:0, log:[],
       finished:false, fled:false, playerDown:false,
       aidLeft: _aidG0 ? (AID_CHARGES[Game.aidLevelOf(_aidG0)]||0) : 0,
       aidGod:null, comboUsed:false, guardAidUsed:false,
+      chain:0, lastPath:null, auto:false, speed:1,
     };
+    /* 战斗偏好（自动托管 / 倍速）本地记忆 */
+    try{
+      B.auto  = localStorage.getItem('td_bt_auto')==='1';
+      B.speed = localStorage.getItem('td_bt_speed')==='2' ? 2 : 1;
+    }catch(err){}
+    Battle._speed = B.speed===2 ? 0.45 : 1;
 
     const addLog = (html, cls)=>{
       B.log.push({html, cls:cls||''});
@@ -140,6 +152,38 @@ const Battle = {
       }
     }
 
+    /* ---------- 架势（破防）与连携 ---------- */
+    /* 打空架势 → 敌硬直一回合 + 易伤，形成输出窗口 */
+    const breakFoe = ()=>{
+      e.broken = 1;
+      e.poise = e.poiseMax;
+      e.vulnTurns = Math.max(e.vulnTurns, 2);
+      addLog(`「${e.name}」架势崩解，门户大开——下一回合硬直，且所受伤害加重！`,'lg-good');
+      if(typeof UI!=='undefined'){
+        if(UI.announce) UI.announce('破 势', 'var(--cinnabar-deep)');
+        if(UI.flash) UI.flash('foe','hit');
+      }
+      if(typeof FX!=='undefined') FX.shake();
+    };
+    const poiseHit = (v)=>{
+      if(!(v>0) || e.hp<=0 || e.broken>0) return;
+      e.poise = Math.max(0, e.poise - v);
+      if(e.poise<=0) breakFoe();
+    };
+    /* 连携：连续使用不同系神通，每层 +8% 杀伤（上限三层） */
+    const chainStep = (path)=>{
+      if(!path) return;
+      if(B.lastPath && B.lastPath!==path){
+        B.chain = Math.min(3, B.chain+1);
+        const n1=PATHS[B.lastPath]?PATHS[B.lastPath].name:B.lastPath;
+        const n2=PATHS[path]?PATHS[path].name:path;
+        addLog(`—— 连携 ×${B.chain}：${n1} → ${n2}，两系相济 ——`,'lg-good');
+      }else if(B.lastPath===path){
+        B.chain = 0;
+      }
+      B.lastPath = path;
+    };
+
     /* ---------- 四系克制系数（敌方 kind vs 行动系别） ---------- */
     const elemMul = (path)=>{
       if(!path) return 1;
@@ -156,6 +200,9 @@ const Battle = {
     /* ---------- 玩家普攻 ---------- */
     const playerStrike = async (mult=1, path, opts={})=>{
       if(typeof SFX!=='undefined') SFX.play('swing');
+      if(typeof UI!=='undefined' && UI.lunge) UI.lunge('player');
+      /* 普攻打断连携链（连携只认神通） */
+      if(!opts.silent){ B.chain=0; B.lastPath=null; }
       if(e.stun>0){ /* 敌人震骇不影响玩家 */ }
       const isCrit = Math.random() < p.crit;
       const vulnMul = (e.vulnTurns>0 || e.vulnFixed>1) ? 1.5 : 1;
@@ -170,6 +217,7 @@ const Battle = {
       let h = 0;
       if(life>0){ h=Math.round(dmg*life); p.hp=clamp(p.hp+h,0,p.maxHp); }
       if(!opts.silent) addLog(`你出手，${isCrit?'<b>暴击！</b>':''}造成 <b>${dmg}</b> 点伤害${h?`，汲取 ${h} 点生机`:''}`, 'lg-good');
+      if(!opts.silent && e.hp>0) poiseHit(Math.round(p.atk*0.55));
       if(typeof SFX!=='undefined') SFX.play(isCrit?'crit':'hit');
       UI.flash('foe','hit'); UI.floatFoe(`-${dmg}`, isCrit?'#c03c2e':'#5c5347');
       if(typeof FX!=='undefined') FX.comboHit();
@@ -230,7 +278,14 @@ const Battle = {
 
     /* ---------- 敌人行动 ---------- */
     const enemyAct = async ()=>{
+      if(e.broken>0){
+        e.broken--;
+        addLog(`「${e.name}」架势崩解未复，招式散乱，无法还手！`,'lg-good');
+        if(e.broken<=0){ e.poise = e.poiseMax; addLog(`「${e.name}」稳住下盘，重新立起架势。`,'lg-sys'); }
+        return;
+      }
       if(e.stun>0){ e.stun--; addLog(`「${e.name}」被震骇，无法行动。`,'lg-sys'); return; }
+      if(typeof UI!=='undefined' && UI.lunge) UI.lunge('foe');
       e.intent = e.intentNext;
       const isCrit = Math.random() < e.crit;
       let dmg = 0, tag='', waitMul = 1;
@@ -266,6 +321,8 @@ const Battle = {
       if(p.dmgReduce>0) dmg = Math.max(1, Math.round(dmg*(1-p.dmgReduce)));
       /* 关键时刻「凝神接战」的守势减伤 */
       if(p._guard && p._guard<1) dmg = Math.max(1, Math.round(dmg*p._guard));
+      /* 本回合「守势」：化解六成来势 */
+      if(p.guard){ dmg = Math.max(1, Math.round(dmg*0.4)); tag += '（被你守势化解）'; }
       /* 护盾 */
       if(p.shield>0){ const ab = Math.min(p.shield,dmg); p.shield-=ab; dmg-=ab; }
       p.hp = Math.max(0,p.hp-dmg);
@@ -297,7 +354,14 @@ const Battle = {
       if(typeof SFX!=='undefined') SFX.play('cast');
       UI.flash('player','cast');
       addLog(`你催动神格「${g.name}」——<b>${a.name}</b>！`,'lg-sys');
+      if(typeof UI!=='undefined' && UI.announce) UI.announce(a.name, 'var(--purple)');
       await sleep(250);
+
+      /* 连携：换系接招叠威能（三层上限），并把系数落到本次全部伤害公式里 */
+      chainStep(g.path);
+      const chainMul = 1 + 0.08*B.chain;
+      const _atk0 = p.atk;
+      p.atk = Math.round(p.atk*chainMul);
 
       const isTrue = a.type==='percentStun' || a.type==='percentHeal';
       const vulnMul = (e.vulnTurns>0 || e.vulnFixed>1) ? 1.5 : 1;
@@ -405,6 +469,13 @@ const Battle = {
         }
         default:
           addLog(`「${g.name}」的神通暂未显化。`,'lg-sys');
+      }
+      p.atk = _atk0;
+      /* 破防：攻伐类削架势，控制类削得更狠 */
+      if(e.hp>0){
+        const _atkType = /^(nuke|nukeStun|vuln|nukeHeal|burn)$/.test(a.type);
+        const _ctrlType = /^(percentStun|percentHeal|control)$/.test(a.type);
+        poiseHit(Math.round(p.atk*(a.mult||1.2)*(_atkType?0.45:(_ctrlType?0.75:0))));
       }
       /* 疗伤/护盾类神通给专属尾音 */
       if(typeof SFX!=='undefined'){
@@ -539,32 +610,29 @@ const Battle = {
       await sleep(300);
     };
 
-    /* ---------- 关键时刻：85% / 60% / 30% ---------- */
-    const moments = [ {at:0.85,used:false}, {at:0.6,used:false}, {at:0.3,used:false} ];
-    const tryMoment = async ()=>{
-      for(const m of moments){
-        if(!m.used && e.hp/e.maxHp <= m.at && e.hp>0){
-          m.used = true; B.momentsUsed++;
-          addLog(`—— 战局胶着，<b>关键时刻</b>（敌血 ${Math.round(e.hp/e.maxHp*100)}%）已至 ——`,'lg-sys');
-          UI.updateBattle(B);
-          const choice = await UI.battleMoment(B);
-          if(choice.act==='flee'){ B.fled=true; return true; }
-          if(choice.act==='cast'){ await castSkill(choice.id); }
-          if(choice.act==='burn'){ await burnGodhood(choice.id); }
-          if(choice.act==='aid'){
-            const m=UI.mission?UI.mission():null;
-            await castAid(m?m.god:(B.aidGod||'yan_luo'), !!choice.combo);
-          }
-          /* 凝神接战：据敌意图做守势，减伤或反制 */
-          if(choice.act==='wait'){
-            addLog(`你凝神静气，见招拆招。`,'lg-sys');
-            if(e.intentNext==='qiang' || e.intent==='qiang'){ p._guard = 0.5; addLog('（你摆出守势，下回合承伤减半）','lg-sys'); }
-            else if(e.intentNext==='xu'){ addLog('（你蓄势待发，只等它蓄力破绽）','lg-sys'); }
-            else { p._guard = 0.7; }
-          }
-        }
-      }
-      return false;
+    /* ---------- 每回合行动请求 ---------- */
+    /* 全自动托管：血线告急先治疗，敌方蓄力优先打断，守势用易伤/灼烧破，其余时间打输出 */
+    const autoPick = ()=>{
+      const usable = p.skillIds.filter(id=>{
+        const a=GODHOODS[id].active;
+        return (p.cooldowns[id]||0)<=0 && p.mp>=a.cost;
+      });
+      const pick = types=>usable.find(id=>types.includes(GODHOODS[id].active.type));
+      const hpPct = p.hp/p.maxHp, it = e.intentNext;
+      if(hpPct<0.45){ const s1=pick(['heal','nukeHeal','shield','cleanse']); if(s1) return {act:'cast',id:s1}; }
+      if(it==='xu'){ const s2=pick(['control','nukeStun','percentStun']); if(s2) return {act:'cast',id:s2}; }
+      if(it==='shou'){ const s3=pick(['vuln','burn','nuke','nukeStun']); if(s3) return {act:'cast',id:s3}; }
+      const s4=pick(['nuke','nukeStun','percentStun','vuln','burn','control']);
+      if(s4) return {act:'cast',id:s4};
+      if(it==='qiang' && hpPct<0.5) return {act:'guard'};
+      if(p.hp<p.maxHp*0.3 && B.aidLeft>0) return {act:'aid'};
+      return {act:'attack'};
+    };
+    const requestAction = async ()=>{
+      if(B.auto){ await sleep(300); return autoPick(); }
+      const a = await UI.battleAct(B);
+      if(a && a.act==='auto') return autoPick();
+      return a;
     };
 
     /* ============ 开打 ============ */
@@ -614,13 +682,29 @@ const Battle = {
         await sleep(250);
       }
 
-      /* 玩家行动：普攻 + 守势减伤标记 */
+      /* 玩家行动：每回合一次，由行动栏决定 */
       p._guard = 1;
-      await playerStrike(1, null);
-      if(e.hp<=0) break;
-
-      /* 关键时刻（玩家一击后） */
-      if(await tryMoment()) break;
+      p.guard = false;
+      UI.updateBattle(B);
+      const act = await requestAction();
+      if(!act || act.act==='flee'){ B.fled=true; break; }
+      if(act.act==='guard'){
+        p.guard = true;
+        const mr = Math.round(p.maxMp*0.12);
+        p.mp = Math.min(p.maxMp, p.mp+mr);
+        addLog(`你收招立势、凝神守御——本回合承伤减六成，神力回复 ${mr} 点。`,'lg-sys');
+        if(typeof SFX!=='undefined') SFX.play('shield');
+        await sleep(220);
+      }else if(act.act==='cast'){
+        await castSkill(act.id);
+      }else if(act.act==='burn'){
+        await burnGodhood(act.id);
+      }else if(act.act==='aid'){
+        const m=UI.mission?UI.mission():null;
+        await castAid(m?m.god:(B.aidGod||'yan_luo'), !!act.combo);
+      }else{
+        await playerStrike(1, null);
+      }
       if(e.hp<=0) break;
 
       /* 敌方行动 */
@@ -655,10 +739,9 @@ const Battle = {
           break;
         }
       }
-      if(await tryMoment()) break;
 
       UI.updateBattle(B);
-      await sleep(650);
+      await sleep(620);
     }
 
     /* ============ 结算 ============ */
