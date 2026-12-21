@@ -1442,15 +1442,17 @@ const UI = {
     document.addEventListener('keydown', onKey);
   },
 
-  mission(){ return MISSIONS.find(x=>x.id===this.rt.mid); },
+  mission(){ return this.rt ? MISSIONS.find(x=>x.id===this.rt.mid) : null; },
   /** 当前应渲染的节点序列：短单=nodes，长单=当前幕 nodes */
   curNodes(){
-    const m=this.mission(), o=this.rt.order;
+    const m=this.mission(), o=this.rt&&this.rt.order;
+    if(!m||!o) return [];
     if(m.long) return m.acts[Math.min(o.act||0, m.acts.length-1)].nodes;
     return m.nodes;
   },
 
   renderMissionNode(){
+    if(!this.rt) return;   /* 下凡已中止：忽略过场残留回调 */
     const m=this.mission(), nodes=this.curNodes(), node=nodes[this.rt.node], god=GODS[m.god];
     const o=this.rt.order;
     const c=$('pageStage'); c.innerHTML='';

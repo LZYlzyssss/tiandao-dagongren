@@ -406,6 +406,8 @@ const Guide = {
   },
   _guard(e){
     if(!Guide._gate) return;
+    /* 下凡过场层叠在引导之上，自带「轻触继续」：放行，别被护栏吃掉点击 */
+    if(e.target && e.target.closest && e.target.closest('.m-intro')) return;
     if(Guide._gate(e.target)) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     if(Guide._card){
