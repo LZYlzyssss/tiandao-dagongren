@@ -17,8 +17,8 @@ const MiniGame = {
     host.appendChild(MG_EL('div','mg-mask'));
     const panel=MG_EL('div','mg-panel');
     host.appendChild(panel);
-    /* 通关回调只发一次；且若玩家已在淡出间隙暂离回衙（host 脱离文档），
-       绝不再延迟触发结算，避免 applyNodePass 跑在已作废的工单上 */
+    /* 通关回调只发一次；且若玩家已在淡出间隙暂离回司（host 脱离文档），
+       绝不再延迟触发结算，避免 applyNodePass 跑在已作废的帖上 */
     let ended=false;
     const safeWin=(rating)=>{
       if(ended) return; ended=true;
@@ -27,10 +27,10 @@ const MiniGame = {
     };
     const engine=this._engines[type];
     if(!engine){
-      /* 未知关卡类型不白屏：给出说明，局外「暂离回衙」仍可退出 */
+      /* 未知关卡类型不白屏：给出说明，局外「暂离回司」仍可退出 */
       panel.appendChild(MG_EL('div','mg-tag','关 · 机 关 异 象'));
       panel.appendChild(MG_EL('div','mg-title','此关机关形制未录'));
-      panel.appendChild(MG_EL('div','mg-sub','仙录中查无此阵，可暂离回衙后重新接案。'));
+      panel.appendChild(MG_EL('div','mg-sub','仙录中查无此阵，可暂离回司后重新接案。'));
       return;
     }
     engine(panel, Object.assign({difficulty:2}, opts||{}), safeWin);
@@ -197,7 +197,7 @@ const MiniGame = {
             won=true;
             title.textContent='符牌全配，名籍厘清！';
             const perfect=flips<=P*3;
-            hud.innerHTML=`<span class="mg-wintext">${perfect?'一次不差，过目不忘':'案牍已清'}</span>`;
+            hud.innerHTML=`<span class="mg-wintext">${perfect?'一次不差，过目不忘':'帖已清完'}</span>`;
             win(perfect?1:0.6);
           }
         }else{

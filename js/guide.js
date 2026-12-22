@@ -64,29 +64,29 @@ const Guide = {
   },
   skip(){
     this.finish();
-    UI.toast('指引已跳过，案牍页随时可点「指引」重看');
+    UI.toast('指引已跳过，帖架页随时可点「指引」重看');
   },
 
   /* ---------- 步骤表 ---------- */
   STEPS:{
     welcome:{center:true,
       title:'画押已成，欢迎外包',
-      html:'从此你就是天庭的人了——<b>没有编制</b>的那种。<br>花一两分钟跟着朱笔圈点走一遍：接工单、下凡打架、领神格、逛神衙。',
+      html:'从此你就是天庭的人了——<b>没有编制</b>的那种。<br>花一两分钟跟着朱笔圈点走一遍：接帖、下凡打架、领神格、逛无字司。',
       btns:[{t:'开始当差',go:'topbar'},{t:'跳过引导',act:'skip'}]},
 
     topbar:{sel:'#topStats',
       title:'顶栏 · 你的全部身家',
-      html:'<b>香火钱</b>是硬通货，<b>人情</b>能给工单加价；<b>本月功过</b>决定考核去留；<b>神躯</b>血条见底，就得回衙躺一天。',
+      html:'<b>香火钱</b>是硬通货，<b>人情</b>能给帖加价；<b>本月功过</b>决定考核去留；<b>神躯</b>血条见底，就得回司躺一天。',
       btns:[{t:'明白了',go:'kpi'}]},
 
     kpi:{sel:'.kpi-panel',
       title:'三十日一考',
-      html:'阎王爷每月亲阅功过簿：本月攒够 <b>50 点功过</b>才算称职（往后每月加码）。<br>不称职记大过，<b>连续两次</b>直接贬作孤魂野鬼。工单每天刷新。',
+      html:'阎王爷每月亲阅功过簿：本月攒够 <b>50 点功过</b>才算称职（往后每月加码）。<br>不称职记大过，<b>连续两次</b>直接贬作孤魂野鬼。帖每天刷新。',
       btns:[{t:'下一步',go:'order'}]},
 
     order:{sel:'.order',gate:'firstOrder',
-      title:'接第一张工单',
-      html:'工单写明了委托神、凶险星级与报酬。<br>跟着朱圈，点第一张工单上的<b>「接案下凡」</b>。<br><span style="color:var(--ink-faint);font-size:12px">加价耗人情、驳可得罪人，新手先原价接单。</span>',
+      title:'接第一张帖',
+      html:'帖写明了委托神、凶险星级与报酬。<br>跟着朱圈，点第一张帖上的<b>「接案下凡」</b>。<br><span style="color:var(--ink-faint);font-size:12px">加价耗人情、驳可得罪人，新手先原价接单。</span>',
       btns:[]},
 
     event1:{sel:'.choices',gate:'choices',
@@ -121,12 +121,12 @@ const Guide = {
 
     settle:{sel:'.settle',gate:'settle',
       title:'论功行赏',
-      html:'香火钱、功过、人情到手。高阶神可能切一块<b>神格</b>给你（涨修为、有几率觉醒大神通）；低阶神给<b>碎末</b>攒同系五枚也能凝格；还有同名碎片、妖丹等报酬。<br>点<b>「回神衙」</b>，教你把神格嵌进神格盘。',
+      html:'香火钱、功过、人情到手。高阶神可能切一块<b>神格</b>给你（涨修为、有几率觉醒大神通）；低阶神给<b>碎末</b>攒同系五枚也能凝格；还有同名碎片、妖丹等报酬。<br>点<b>「回司」</b>，教你把神格嵌进神格盘。',
       btns:[]},
 
     fail:{center:true,
       title:'胜败乃兵家常事',
-      html:'第一次当差难免失手……阴兵已把你抬回神衙。<br>罚过的钱心疼一阵就过去了，养足精神，再接一单便是。',
+      html:'第一次当差难免失手……阴兵已把你抬回司。<br>罚过的钱心疼一阵就过去了，养足精神，再接一单便是。',
       btns:[{t:'重整旗鼓',go:'order'}]},
 
     cultTab:{gate:'tab:cult',
@@ -148,17 +148,17 @@ const Guide = {
 
     cultGhEmpty:{center:true,nonblock:true,
       title:'你的第一枚神格还在路上',
-      html:'修行页底部目前只有<b>碎末</b>——攒够同系 5 枚，或打完后续工单，就能拿到第一块整格。<br>镶嵌神格这件事，等它来了我再带你做～神衙、商铺、装备、我的这几个页，你自己先逛着熟悉下。',
+      html:'修行页底部目前只有<b>碎末</b>——攒够同系 5 枚，或打完后续帖，就能拿到第一块整格。<br>镶嵌神格这件事，等它来了我再带你做～无字司、商铺、装备、我的这几个页，你自己先逛着熟悉下。',
       btns:[{t:'好，等我拿到神格再说',act:'finish'}]},
 
     yamenTab:{gate:'tab:yamen',
-      title:'去「衙 · 神衙」',
-      html:'点底部<b>「衙 · 神衙」</b>，看看你的破衙门。',
+      title:'去「司 · 无字司」',
+      html:'点底部<b>「司 · 无字司」</b>，看看你那间破司署。',
       btns:[]},
 
     yamenTalk:{sel:'.yamen',
-      title:'破神衙也是家底',
-      html:'这里可<b>营造设施</b>（觉醒率/工单架/神力/阴兵编制）、<b>招募阴兵</b>助战，残血时还能<b>休整一日</b>回满状态。',
+      title:'无字司也是家底',
+      html:'这里可<b>营造设施</b>（觉醒率/帖架/神力/阴兵编制）、<b>招募阴兵</b>助战，残血时还能<b>休整一日</b>回满状态。',
       btns:[{t:'下一步',go:'shopTab'}]},
 
     shopTab:{gate:'tab:shop',
@@ -168,7 +168,7 @@ const Guide = {
 
     shopTalk:{sel:'.shop-intro',
       title:'阴阳百宝铺',
-      html:'商铺分<b>兵刃/护身/奇物/礼单</b>四栏，装备页三栏佩饰；闲置旧物老道只肯按<b>半价</b>回收。<br>「礼单」上的物件买了送神明——在工单架点头像开档案送礼，好感到位时关键时刻有人搭手。',
+      html:'商铺分<b>兵刃/护身/奇物/礼单</b>四栏，装备页三栏佩饰；闲置旧物老道只肯按<b>半价</b>回收。<br>「礼单」上的物件买了送神明——在帖架点头像开档案送礼，好感到位时关键时刻有人搭手。',
       btns:[{t:'下一步',go:'equipTab'}]},
 
     equipTab:{gate:'tab:equip',
@@ -192,13 +192,13 @@ const Guide = {
       btns:[{t:'下一步',go:'deskTab'}]},
 
     deskTab:{gate:'tab:desk',
-      title:'回到「牍 · 案牍」',
-      html:'最后，点<b>「牍 · 案牍」</b>回到工位。',
+      title:'回到「帖 · 帖架」',
+      html:'最后，点<b>「帖 · 帖架」</b>回到工位。',
       btns:[]},
 
     finale:{center:true,
       title:'指引到此结束',
-      html:'往后的日子就是：<b>接案 → 下凡 → 领神格 → 置家业 → 月末考核</b>。<br>连续称职，能从九品阴神一路升到判官；阎王的<b>官遣单</b>到达时，案牍标签会亮红点。<br><br>祝打工愉快，早日转正。',
+      html:'往后的日子就是：<b>接案 → 下凡 → 领神格 → 置家业 → 月末考核</b>。<br>干得下去，就从<b>校录</b>一路升到<b>司正</b>——只是玉帝的朱批上，姓名一栏永远空着。<br><br>祝打工愉快。',
       btns:[{t:'我已知晓，开工',act:'finish'}]},
   },
 
@@ -289,9 +289,9 @@ const Guide = {
       <div class="gc-head"><span class="gc-badge">新手引导</span>
         <span class="gc-skip" id="gcSkip">跳过 ✕</span></div>
       <h3>今日案头已空</h3>
-      <p>工单已被处理完了。去神衙<b>「休整一日」</b>翻到明天，案头会刷新新工单。</p>
+      <p>帖已处理完了。去无字司<b>「休整一日」</b>翻到明天，案头会刷新新帖。</p>
       <div class="gc-actions"></div>`;
-    const b=h('button','btn btn-primary btn-sm','去神衙休整');
+    const b=h('button','btn btn-primary btn-sm','去无字司休整');
     b.onclick=()=>{ Game.rest(); this.show('order'); };
     card.querySelector('.gc-actions').appendChild(b);
     L.appendChild(card);
@@ -467,7 +467,7 @@ const Guide = {
     if(ev==='settle'){ this.show('settle'); return; }
     if(ev==='backOffice'){
       /* waitingGh 暂停态（active=false）下拿到首枚神格后，
-         玩家点结算「回神衙」由此恢复引导，走标准巡览流程 */
+         玩家点结算「回司」由此恢复引导，走标准巡览流程 */
       if(!this.active){
         const t0=Game.s.tut;
         const hasGh=Object.keys(Game.s.gh||{}).some(k=>Game.s.gh[k]);

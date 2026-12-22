@@ -121,6 +121,11 @@ const Game = {
       recipes:{},         // 支线/初见获得的融合配方：out -> true（商店方按章节直接可见）
       tut:{done:false, stage:'start'},
       godsRel:{},         // godKey -> {met,favor(0~140),giftDay?}
+      pledge:{},          // 神押簿：godKey -> 已押下的神格格数
+      ghTaken:0,          // 押下过的神格总格数（累计，只增不减）
+      ghBurn:0,           // 破境烧掉的格数（从库中扣）
+      realm:0,            // 境界：0 游魂 …… 8 无名（与官阶无关，自己破）
+      memoBurned:[],      // 破境时划掉的记忆 id
       enemyMet:{},        // enemyId -> {n:遭遇次数} 妖鬼收集录收录依据
       flags:{},
       chapter:1,
@@ -161,6 +166,8 @@ const Game = {
     def('chapter',1); def('mainDone',{}); def('sideDone',{}); def('storyChoices',{}); def('gameOver',false);
     def('wear',{weapon:null,armor:null,trinket:null}); def('bag',{});
     def('pendingDebut',[]);   // 剧情中首次结识、待补播登场卷的神仙
+    def('pledge',{}); def('ghTaken',0);
+    def('ghBurn',0); def('realm',0); def('memoBurned',[]);
     (s.shelf||[]).forEach(o=>{ if(o.act===undefined) o.act=0; });
     return true;
   },
@@ -183,6 +190,76 @@ const Game = {
     this.s.godsRel[g]={ met:1, favor: rel?rel.favor:0 };
     return true;
   },
+  /* 无字司收押：神仙每递一帖，就在帖上按下一格神格作押。
+     同一张单只押一次（order.pledged 记账），返回本次押下的格数 */
+  pledgeGod(godKey, order){
+    if(!godKey) return 0;
+    if(order && order.pledged) return 0;
+    const p=(this.s.pledge=this.s.pledge||{});
+    p[godKey]=(p[godKey]||0)+1;
+    this.s.ghTaken=(this.s.ghTaken||0)+1;
+    if(order) order.pledged=1;
+    return 1;
+  },
+  /* 某位神还剩几格神格（存量按品阶，押完则见底） */
+  poiseLeft(godKey){
+    const god=(typeof GODS!=='undefined')?GODS[godKey]:null;
+    const cap=(typeof POISE_CAP!=='undefined'&&god)?(POISE_CAP[god.tier]||2):2;
+    const used=(this.s.pledge&&this.s.pledge[godKey])||0;
+    return Math.max(0, cap-used);
+  },
+  /* ---------------- 境界 / 内劫 ----------------
+     官阶给位置，境界得自己破：烧库里的格作薪，与「旧我」一战，赢了上一个境。
+     破境必划掉一段记忆——这是代价，不是仪式。 */
+  realmIndex(){ return (this.s&&this.s.realm)||0; },
+  realmNow(){ return (typeof REALMS!=='undefined'&&REALMS[this.realmIndex()])||null; },
+  /* 库里现存的格：押来的总数减去破境烧掉的 */
+  ghLeft(){ return Math.max(0, (this.s.ghTaken||0)-(this.s.ghBurn||0)); },
+  /* 下一境的门槛与代价 */
+  realmCheck(){
+    const s=this.s, cur=this.realmIndex();
+    if(cur>=REALMS.length-1) return { ok:false, maxed:true, why:'已至「无名」，再没有境可破了。' };
+    const target=cur+1, cost=REALM_COST[target]||2, gate=REALM_GATE[target]||0;
+    if(s.rank<gate) return { ok:false, target, cost, gate,
+      why:`官阶未至「${RANKS[gate].name}」——位置没递到手上，这境接不住。` };
+    if(this.ghLeft()<cost) return { ok:false, target, cost, gate,
+      why:`库里只剩 ${this.ghLeft()} 格，破此境要烧 ${cost} 格。多押几帖再回来。` };
+    return { ok:true, target, cost, gate, name:REALMS[target].name };
+  },
+  /* 入劫前烧格：格一进炉就没了，成败都不退 */
+  burnCells(n){
+    this.s.ghBurn=(this.s.ghBurn||0)+Math.max(0,n|0);
+    this.save();
+  },
+  /* 内劫的敌手：你自己的旧我。数值按当前神躯折算，境界越高越难缠 */
+  neijieNode(){
+    const st=Stats.cur(), target=this.realmIndex()+1;
+    const rounds=7;
+    const wantHp=Math.round((st.atk*1.0+6)*rounds);
+    const scale=Math.max(1.2, wantHp/70);            /* 游魂基准 hp70 */
+    const baseAtk=14*(1+(scale-1)*0.7);
+    const wantAtk=Math.round(st.maxHp/(rounds+2)*(1+target*0.03));
+    return {
+      node:{ enemy:'youhun', name:`内劫 · ${REALMS[target].name}之影`, scale },
+      ctx:{ intro:'', enemyAtk: Math.max(-0.45, wantAtk/baseAtk-1) },
+    };
+  },
+  /* 破境成功：境上一层，神躯重新凝实（回满） */
+  breakRealm(){
+    const s=this.s;
+    s.realm=Math.min(REALMS.length-1, this.realmIndex()+1);
+    Stats.recalc();
+    s.hp=Stats.cur().maxHp;
+    this.save();
+    return REALMS[s.realm];
+  },
+  /* 划掉一段记忆（破境的代价） */
+  burnMemory(id){
+    const arr=this.s.memoBurned=this.s.memoBurned||[];
+    if(arr.indexOf(id)<0) arr.push(id);
+    this.save();
+  },
+  isMemoBurned(id){ return (this.s.memoBurned||[]).indexOf(id)>=0; },
   /* ---------------- 妖鬼收集录：遭遇记录 ---------------- */
   meetEnemy(id){
     if(!id) return;
@@ -264,7 +341,7 @@ const Game = {
       if(Math.random()<rate){ this.s.gh[id].awakened=true; res.awakened=true; }
       /* v3 钩子：仅当指引暂停在 waitingGh（首单未给格）时恢复嵌入指引。
          严禁在 settle/mission/battle 等流程视图强切 UI——
-         那种情况下交给玩家点「回神衙」触发 Guide.act('backOffice') 恢复。 */
+         那种情况下交给玩家点「回司」触发 Guide.act('backOffice') 恢复。 */
       if(res.isNew && typeof Guide!=='undefined'){
         const t=this.s.tut;
         if(t && !t.done && t.stage==='waitingGh'){
@@ -290,7 +367,7 @@ const Game = {
     const bonus=this.s.fac.shrine>0 ? SHRINE_BONUS[this.s.fac.shrine-1] : 0;
     return Math.min(AWAKE_CAP, base.rate + bonus);
   },
-  /** 旧接口保留：按工单 gh 字段赐格（第5步任务多改用 grantReward） */
+  /** 旧接口保留：按帖 gh 字段赐格（第5步任务多改用 grantReward） */
   grantGodhood(mid){
     const m=MISSIONS.find(x=>x.id===mid);
     if(!m || !m.gh) return {noGh:true};
@@ -337,7 +414,7 @@ const Game = {
     if(i>=0){ eq.splice(i,1); action='unequip'; }
     else{
       if(this.s.gh[id] && this.s.gh[id].sleep>0){ this.toast('该神格正在沉睡，无法催动'); return; }
-      if(eq.length>=Stats.slots()){ this.toast('神格盘槽位已满（晋升品阶可扩充）'); return; }
+      if(eq.length>=Stats.slots()){ this.toast('神格盘槽位已满（晋升官阶可扩充）'); return; }
       eq.push(id); action='equip';
     }
     Stats.recalc();
@@ -512,7 +589,7 @@ const Game = {
   recruit(id){
     const bonus=this.s.fac.banner>0 ? FACILITIES.banner.levels.slice(0,this.s.fac.banner).reduce((a,l)=>a+(l.cap||0),0) : 0;
     const cap=Math.min(RANKS[this.s.rank].soldiers, 1+bonus);
-    if(this.s.soldiers.length>=cap){ this.toast('阴兵编制已满（晋升品阶或升招妖幡可扩充）'); return; }
+    if(this.s.soldiers.length>=cap){ this.toast('阴兵编制已满（晋升官阶或升招妖幡可扩充）'); return; }
     const so=SOLDIERS[id];
     if(this.s.money<so.price){ this.toast('香火钱不足'); return; }
     this.s.money-=so.price; this.s.soldiers.push(id);
@@ -522,7 +599,7 @@ const Game = {
     const f=FACILITIES[key], lv=this.s.fac[key];
     if(lv>=f.levels.length){ this.toast('已至最高级'); return; }
     const total=Object.values(this.s.fac).reduce((a,b)=>a+b,0);
-    if(total>=RANKS[this.s.rank].facCap){ this.toast('当前品阶设施总级已达上限，晋升后可再营造'); return; }
+    if(total>=RANKS[this.s.rank].facCap){ this.toast('当前官阶设施总级已达上限，晋升后可再营造'); return; }
     const cost=f.levels[lv].cost;
     if(this.s.money<cost){ this.toast('香火钱不足'); return; }
     this.s.money-=cost; this.s.fac[key]=lv+1;
@@ -531,7 +608,7 @@ const Game = {
     this.save(); if(typeof UI!=='undefined') UI.render(); this.toast(`${f.name}升至 ${lv+2} 级`);
   },
 
-  /* ---------------- 工单架人情 / 驳回 ---------------- */
+  /* ---------------- 帖架人情 / 驳回 ---------------- */
   bargain(idx){
     if(this.s.renqing<=0){ this.toast('人情不够，神仙也没空理你'); return; }
     const o=this.s.shelf[idx]; if(!o || o.bargain) return;
@@ -551,10 +628,10 @@ const Game = {
     Stats.recalc();
     if(g) this.s.hp+=g.hp;   /* 神躯凝实：体魄成长同步回血 */
     if(this.s.hp>Stats.cur().maxHp) this.s.hp=Stats.cur().maxHp;
-    /* 升官赏赐：天曹按新品阶发放安家香火（80文/阶） */
+    /* 升阶赏赐：无字司按新官阶拨香火（80文/阶） */
     const bounty=80*this.s.rank;
     this.s.money+=bounty; this._promoBounty=bounty;
-    this.toast(`敕封：${RANKS[this.s.rank].name}！${g?`神躯凝实——体魄+${g.hp}、攻伐+${g.atk}、护身+${g.def}；`:''}天曹赏香火钱 ${bounty} 文。`);
+    this.toast(`朱批：${RANKS[this.s.rank].name}！${g?`神躯凝实——体魄+${g.hp}、攻伐+${g.atk}、护身+${g.def}；`:''}无字司拨香火钱 ${bounty} 文。`);
     this.save();
     return true;
   },
@@ -576,7 +653,7 @@ const Game = {
   rest(){
     this.s.hp=Stats.cur().maxHp;
     this.advanceDay();
-    this.toast('你在神衙闭目调息了一天，神力充盈');
+    this.toast('你在无字司闭目调息了一天，神力充盈');
     if(typeof UI!=='undefined') UI.render();
   },
   deathPenalty(){
@@ -647,6 +724,11 @@ const Stats = {
     for(let i=1;i<=s.rank && i<RANKS.length;i++){
       const g=RANKS[i].grow;
       if(g){ v.maxHp+=g.hp||0; v.atk+=g.atk||0; v.def+=g.def||0; }
+    }
+
+    /* 境界成长：每破一境，神躯永久凝实一分（官阶不来掺这个） */
+    for(let i=1;i<=(s.realm||0);i++){
+      v.maxHp+=REALM_GROW.hp; v.atk+=REALM_GROW.atk; v.def+=REALM_GROW.def; v.maxMp+=REALM_GROW.mp;
     }
 
     /* 香炉 */
@@ -750,7 +832,7 @@ const Stats = {
   },
 };
 
-/* ================= 工单架 ================= */
+/* ================= 帖架 ================= */
 const Shelf = {
   available(m){
     const s=Game.s;
@@ -801,7 +883,7 @@ const Shelf = {
       }
     }
     s.shelf=kept;
-    /* 新在架工单的场景图提前入预热队首，玩家翻开案牍时已在缓存 */
+    /* 新在架帖的场景图提前入预热队首，玩家翻开帖架时已在缓存 */
     if(typeof ASSET!=='undefined'){
       ASSET.warm(kept.map(o=>'task_'+o.mid).filter(k=>ASSET.list[k]), true);
     }

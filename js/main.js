@@ -85,7 +85,7 @@ const BOOT={
     [0.70,'孟婆汤在煮，场景图在宣纸上晾…'],
     [0.90,'南天门的光缆年久失修，再稍候片刻…'],
   ],
-  /* 当天在架工单涉及的图：专属场景（卡片背景）+ 委托神立绘（卡片印信位） */
+  /* 当天在架帖涉及的图：专属场景（卡片背景）+ 委托神立绘（卡片印信位） */
   shelfKeys(){
     const ks=[];
     (Game.s.shelf||[]).forEach(o=>{
@@ -97,7 +97,7 @@ const BOOT={
     return ks;
   },
   /* 进门硬门骨架（约 3MB）：玩家立绘 + 四栏底图 + 数值小图。
-     保证进门瞬间顶栏/框架完整；营造/阴兵/工单/神格等所有其余图一律进门后
+     保证进门瞬间顶栏/框架完整；营造/阴兵/帖/神格等所有其余图一律进门后
      由"视口 demand（看到即拉）+ warm 兜底"渐进出现，绝不挡进门 */
   smallKeys(rk){
     return [
@@ -107,7 +107,7 @@ const BOOT={
       'stat_erode','stat_merit','stat_hp','stat_mp',
     ];
   },
-  /* 硬门只保骨架；在架工单大图不再挡门 */
+  /* 硬门只保骨架；在架帖大图不再挡门 */
   requiredKeys(){
     const s=Game.s;
     const rk=Math.min(4,Math.min(8,s.rank||0));
@@ -131,11 +131,11 @@ const BOOT={
     /* 网络实在太差时的人道出口：手动跳过 */
     const skipBtn=document.createElement('button');
     skipBtn.className='btn btn-ghost btn-sm';
-    skipBtn.textContent='网络太慢，先进衙（图片随后就到）';
+    skipBtn.textContent='网络太慢，先进司（图片随后就到）';
     skipBtn.style.cssText='margin-top:14px;opacity:0;transition:opacity .4s;pointer-events:none';
     skipBtn.onclick=()=>{ skip=true; };
     loader.appendChild(skipBtn);
-    /* 全量素材（数十张卡牌/战斗图）：6 秒可手动先进衙；15 秒仍未完则自动放行，
+    /* 全量素材（数十张卡牌/战斗图）：6 秒可手动先进司；15 秒仍未完则自动放行，
        没拉到的图由后台继续跑完的 preboot + 视口 demand + warm 兜底，绝不让进度条卡死 */
     const skipTimer=setTimeout(()=>{ skipBtn.style.opacity='1'; skipBtn.style.pointerEvents='auto'; },6000);
     const autoTimer=setTimeout(()=>finish(),15000);
@@ -167,7 +167,7 @@ const BOOT={
 };
 
 /* ================= 进门后：视口优先的素材加载 =================
-   1) demand 第一眼：案牍页在架工单/神 + 神衙营造，4 并发独立池直拉、失败自动重试
+   1) demand 第一眼：帖架页在架帖/神 + 司署营造，4 并发独立池直拉、失败自动重试
    2) warm 升官先行：本章章末晋升任务全套插队
    3) warm 本章战场/过场，随后单池全量兜底
    玩家滚动/切页时，进入视口的任何图（道具/神格/图鉴/他章场景）由
@@ -188,15 +188,15 @@ function warmAll(){
   const ch=Math.min(5,Math.max(1,s.chapter||1));
   const shelfMissions=(s.shelf||[]).map(o=>MISSIONS.find(x=>x.id===o.mid)).filter(Boolean);
 
-  /* ---- 第一眼高优 demand（4 并发独立池，失败自动重试）：案牍页在架工单/神，
-          以及从硬门移出的神衙营造与阴兵——这些都在进门画面，看到就拉，不抢全量 ---- */
+  /* ---- 第一眼高优 demand（4 并发独立池，失败自动重试）：帖架页在架帖/神，
+          以及从硬门移出的司署营造与阴兵——这些都在进门画面，看到就拉，不抢全量 ---- */
   const eye=BOOT.shelfKeys();
   shelfMissions.forEach(m=>{ const av=m.god&&avatarPath(m.god); if(av) eye.push(av); });
   ['fac_shrine','fac_desk','fac_incense','fac_banner','sol_xiaojiang','sol_duwei']
     .forEach(k=>{ if(ASSET.list[k]) eye.push(k); });
   ASSET.demand(uniq(eye));
 
-  /* ---- 升官先行（硬要求）：本章章末晋升任务 工单/神/敌人/头像 全套，warm 队首插队 ---- */
+  /* ---- 升官先行（硬要求）：本章章末晋升任务 帖/神/敌人/头像 全套，warm 队首插队 ---- */
   const promote=[];
   MISSIONS.forEach(m=>{
     if(m.chapterEnd && (m.chapter||1)===ch){
@@ -213,8 +213,8 @@ function warmAll(){
   /* ---- 本章战场/昼夜/过场：下凡战斗前预备 ---- */
   setTimeout(()=>ASSET.warm(['bf_c'+ch,'bf_c'+ch+'n','scene_c'+ch],true),1500);
 
-  /* ---- 单池全量兜底：其余所有图（道具/神格/技能/他章工单/全部神与敌人）。
-          不再像旧版那样进门就抢拉 11MB 道具图标；玩家切到商铺/图鉴/某工单时，
+  /* ---- 单池全量兜底：其余所有图（道具/神格/技能/他章帖/全部神与敌人）。
+          不再像旧版那样进门就抢拉 11MB 道具图标；玩家切到商铺/图鉴/某帖时，
           视口 demand 会把当屏图立即提到最前，warm 只在空闲时补齐未看到的 ---- */
   setTimeout(()=>ASSET.warm(Object.keys(ASSET.list)),3000);
   setTimeout(()=>ASSET.warm(Object.keys(GODS).map(avatarPath).filter(Boolean)),3200);
@@ -325,7 +325,7 @@ const Login={
     $('loginWrap').hidden=false;
     this.renderHome();
   },
-  _rankName(r){ return (typeof RANKS!=='undefined'&&RANKS[r])?RANKS[r].name:('九品'); },
+  _rankName(r){ return (typeof RANKS!=='undefined'&&RANKS[r])?RANKS[r].name:('清微校录'); },
   renderHome(){
     const card=this.$(); card.className='login-card'; card.innerHTML='';
 
@@ -376,7 +376,7 @@ const Login={
     /* 在册名号：点一下直接填名并进入角色卡 */
     if(Game.roster.length){
       card.appendChild((()=>{
-        const t=h('div','roster-tip','— 在册名号 · 点选入衙 —');
+        const t=h('div','roster-tip','— 在册名号 · 点选入司 —');
         const list=h('div','roster-list');
         Game.roster
           .slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))
@@ -401,7 +401,7 @@ const Login={
         <div class="slot-name">${name}</div>
         <div class="slot-new-tip">
           两界花名册上查无此人。<br>
-          立契入册，便做那<b>无编制的九品阴神</b>，从此三十日一考，自求多福。
+          推开那扇没挂牌的门，做无字司最底下一名<b>校录</b>——从此三十日一考，自求多福。
         </div>
         <div class="login-actions">
           <button class="btn btn-primary btn-lg" id="lnNew">立契入册 · 新游戏</button>
@@ -458,10 +458,10 @@ const Login={
     };
     card.querySelector('#lnBack').onclick=()=>this.renderHome();
   },
-  /* 登录/新建/重开/认领 统一进门：先过点卯门，再开衙 */
+  /* 登录/新建/重开/认领 统一进门：先过点卯门，再开司 */
   _afterEnter(mode){
     Stats.recalc();
-    /* 异常退出时若在执行单中，安全复位（当天工单重刷） */
+    /* 异常退出时若在执行单中，安全复位（当天帖重刷） */
     if(Game.s && Game.s.busy){ Game.s.busy=false; Shelf.refresh(); Game.save(); }
     const keys=BOOT.requiredKeys();
     const tip=(mode==='continue'||mode==='claim')?'调取你的案卷…':'点卯到任，先领文书…';

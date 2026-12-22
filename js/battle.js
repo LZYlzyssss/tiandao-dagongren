@@ -97,7 +97,7 @@ const Battle = {
     const hasGuardsFirst = s.soldiers.includes('xiaojiang');
     const hasBlock = s.soldiers.includes('duwei');
 
-    /* 呼神次数：按当前工单神明好感档预置（相熟1/信重2/莫逆2/生死3；无工单神明则本场无呼神） */
+    /* 呼神次数：按当前帖神明好感档预置（相熟1/信重2/莫逆2/生死3；无帖神明则本场无呼神） */
     let _aidG0=null;
     try{ const _gm=(typeof UI!=='undefined'&&UI.mission)?UI.mission():null; _aidG0=_gm?_gm.god:null; }catch(_){}
     const B = {
@@ -711,7 +711,7 @@ const Battle = {
       await enemyAct();
       /* 守势减伤 */
       /* (已在 enemyAct 内按意图处理；p._guard 用于关键时刻的额外减伤) */
-      /* 神明护主：首次濒危（≤40%），工单神明自动挡下一击（好感≥相熟，每场一次） */
+      /* 神明护主：首次濒危（≤40%），帖神明自动挡下一击（好感≥相熟，每场一次） */
       if(!B.guardAidUsed && p.hp>0 && p.hp/p.maxHp<=0.4){
         B.guardAidUsed=true;
         let _gk=null;
@@ -748,7 +748,7 @@ const Battle = {
     B.finished = true;
     if(B.fled){
       if(typeof SFX!=='undefined') SFX.play('flee');
-      addLog('你祭出遁光，抽身而退。工单……只能听天由命了。','lg-bad');
+      addLog('你祭出遁光，抽身而退。帖……只能听天由命了。','lg-bad');
       UI.updateBattle(B); await sleep(400);
       s.hp = p.hp; Game.save();
       return 'flee';

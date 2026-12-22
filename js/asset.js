@@ -242,7 +242,7 @@ const ASSET = {
     this._pullInflight[file]=p;
     return p;
   },
-  /* 批量高优先级：小并发池主动拉取一组 key（用于进门后在架工单图等）
+  /* 批量高优先级：小并发池主动拉取一组 key（用于进门后在架帖图等）
      兼容两种入参：list 内的 key（'g_xxx'）或直接文件路径（'img/av_xxx.jpg'） */
   priority(keys,conc){
     const fileOf=v=>this._toFile(v);
@@ -486,7 +486,7 @@ const ASSET = {
         if(coreKeys.has(k)) return 0;
         if(/^(e_|sk_|gh_|sol_|rp_|bf_|scene_)/.test(k)) return 1;   /* 战斗/过场：绝不在战斗中临时加载 */
         if(/^(g_|it_)/.test(k)) return 2;                            /* 卡牌：神立绘 + 物品图标 */
-        return 3;                                                    /* 工单/属性/设施/其余 */
+        return 3;                                                    /* 帖/属性/设施/其余 */
       };
       const keys=Object.keys(this.list).sort((a,b)=>rank(a)-rank(b)||(a<b?-1:a>b?1:0));
       /* av_ 小头像 soft 探测：仅探「无 g_ 立绘」的神。
@@ -662,7 +662,7 @@ const ASSET = {
     el._visKeys=(Array.isArray(keys)?keys:[keys]).filter(Boolean);
     this.initVisObserver();
     /* 同步兜底：挂载时已在视口（含上下各 240px 预拉带）的元素立即 demand，
-       不依赖 IO 的首拍回调（个别内核首拍延迟；也让第一眼工单图零等待） */
+       不依赖 IO 的首拍回调（个别内核首拍延迟；也让第一眼帖图零等待） */
     const r=el.getBoundingClientRect();
     const vh=window.innerHeight||document.documentElement.clientHeight||0;
     const vw=window.innerWidth||document.documentElement.clientWidth||0;
@@ -780,7 +780,7 @@ Object.entries(SCENE_DESC).forEach(([k,d])=>{
   ASSET.list['scene_'+k]=[`${ASSET.INK} of ${d}, cinematic establishing shot, story illustration`, 'landscape_16_9'];
 });
 
-/* ---------- 工单专属场景图（48） ---------- */
+/* ---------- 帖专属场景图（48） ---------- */
 const TASK_SCENES = {
   /* 章一 · 两界文书房 */
   'c1m1':'a dilapidated district office at dawn, paper talismans pasted on walls, a broken gong hanging crooked, ghostly mist hovering above the roof tiles',
@@ -991,7 +991,7 @@ Object.entries(GH_DESC).forEach(([k,d])=>{
   ASSET.list['gh_'+k]=[`${ASSET.INK} of ${d}, ${ASSET.ICON}`, 'square_hd'];
 });
 
-/* ---------- 神衙营造 + 阴兵（6） ---------- */
+/* ---------- 司署营造 + 阴兵（6） ---------- */
 const YAMEN_ICONS = {
   fac_shrine:'an ancient small chinese shrine altar with wooden deity tablet and candles',
   fac_desk:'an old chinese magistrate desk with stacked documents and ink stone',
@@ -1020,7 +1020,7 @@ Object.entries(STAT_ICONS).forEach(([k,d])=>{
 
 /* ================================================================
    INKSVG · 程序化水墨 SVG 生成器（图床无真图时的纯离线兜底）
-   宣纸 + 写意墨影，按 key 分类出图：敌人/神立绘、山水战场、工单场景、墨印图标
+   宣纸 + 写意墨影，按 key 分类出图：敌人/神立绘、山水战场、帖场景、墨印图标
    ================================================================ */
 const INKSVG=(()=>{
   const INK='#2c2620', INK2='#4a4138', INK3='#7a7060', CIN='#a8462f',
@@ -1345,7 +1345,7 @@ const INKSVG=(()=>{
     return s+tailSvg(1600,900);
   }
 
-  /* 工单场景模板 */
+  /* 帖场景模板 */
   const TASK_TPL={
     c2m2:'fire',c2m3:'temple',c2m4:'temple',c2m5:'water',
     c3m1:'indoor',c3m2:'water',c3m3:'indoor',c3m4:'night',c3m5:'indoor',

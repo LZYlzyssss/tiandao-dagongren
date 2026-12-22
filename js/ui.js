@@ -15,17 +15,17 @@ function ic(id,txt,big){ return `<div class="item-ic${big?' big':''}">${ASSET.ht
 /* 顶栏 8 个属性的点击弹窗文案 */
 const STAT_INFO = {
   rank:{
-    name:'品阶', fallback:'品', img:'stat_rank',
-    用途:'决定你可接工单的品阶上限、可召唤援助的神格档位上限，以及 KPI 考核的难度系数。',
-    来源:'两界劳务契上白纸黑字写死的档位。九品从九品是外包，七品以上才算有正式编制。',
-    作用:'每升一品，HP/MP 基础值 +15，解锁新的神格槽位和装备槽位，众神对你的初始态度也会变化。',
-    介绍:'外包阴神没资格挑活，活多钱少背锅快；正式神则有编有俸，养尊处优但 KPI 不达标一样贬谪。'
+    name:'官阶', fallback:'阶', img:'stat_rank',
+    用途:'决定你可接帖的等级、神格盘格位、纸人编制，以及库账能查到多深。',
+    来源:'无字司官阶：玉帝朱批，掌柜递牌。诏书上姓名一栏永远空着——册上没有你。',
+    作用:'每升一阶，HP/MP 基础值 +15，解锁新的格位与帖位；境界不足，位置递到手上也接不住。',
+    介绍:'官阶管你能碰什么，境界管你是什么东西。前者是别人给的位置，后者是你自己拿记忆换的命。'
   },
   calendar:{
     name:'两界日历', fallback:'日', img:'stat_calendar',
     用途:'显示你在两界办差了多少天。每月 30 日，月底阎王爷考功过，不够 65 记贬谪。',
     来源:'天地运行自有节律。你签的劳务契按两界日历计酬，逾期自动扣钱。',
-    作用:'时间推进触发：每日结算侵蚀、香火钱自然衰减、人情每日扣 2 点（未送）、工单自动上架下架。',
+    作用:'时间推进触发：每日结算侵蚀、香火钱自然衰减、人情每日扣 2 点（未送）、帖自动上架下架。',
     介绍:'凡人看阳历年月日，你看两界日历——正月不接阴差，七月鬼门大开，神仙也得歇年节。'
   },
   cult:{
@@ -33,12 +33,12 @@ const STAT_INFO = {
     用途:'综合反映你当前的神格等级。通过凝聚碎末、合成神格、战斗历练提升。',
     来源:'来自神格入体的累积感悟，以及战斗中以战养战的修行。',
     作用:'修为越高，攻击/防御/暴击基础值越高，某些高阶神格需要修为门槛才能凝出。',
-    介绍:'外包阴神的修行路：从阴差到巡山夜叉，再到判官，最后能不能坐上阎王爷的位子——看你打多少杂工。'
+    介绍:'外包阴神的修行路：从清微校录一路挪到无字司正——位置是玉帝朱批给的，境界是自己拿记忆换的，能不能坐稳，看你打多少杂工。'
   },
   money:{
     name:'香火钱', fallback:'钱', img:'stat_money',
-    用途:'可用于商铺买装备、给神明送礼、招阴兵、炼化丹药、升级神衙。',
-    来源:'工单结算（主力）、出售装备/丹药、神衙投资分红、神明援助回礼。',
+    用途:'可用于商铺买装备、给神明送礼、招阴兵、炼化丹药、升级无字司。',
+    来源:'结帖（主力）、出售装备/丹药、无字司投资分红、神明援助回礼。',
     作用:'没钱寸步难行。HP 归零的死亡惩罚还要扣 15% 香火钱，死不起啊。',
     介绍:'神仙的钱叫"香火钱"，因为最早的神仙靠民间烧香供奉吃饭。你是外包，给神仙干活神仙给你香火钱，变相是神仙在发工资。'
   },
@@ -59,14 +59,14 @@ const STAT_INFO = {
   merit:{
     name:'本月功过', fallback:'过', img:'stat_merit',
     用途:'本月 KPI 进度条。月底阎王爷考功过，够 65 记升品，不够降品。',
-    来源:'工单结算给功过（官遣+主线+长单给得多，支线给得少）。驳回工单倒扣功过。',
-    作用:'功过不够 = 品阶下调 → 属性下降 + 可接工单降级 → 循环恶化；满额则额外奖励。',
-    介绍:'阎王爷的考核指标很实在：每月 65 记功过起步。品阶越高目标越高，干不活就降级，外包又少一只。'
+    来源:'结帖给功过（官遣+主线+长单给得多，支线给得少）。驳帖倒扣功过。',
+    作用:'功过不够 = 官阶下调 → 属性下降 + 可接帖降级 → 循环恶化；满额则额外奖励。',
+    介绍:'阎王爷的考核指标很实在：每月 65 记功过起步。官阶越高目标越高，干不活就降级，无字司又少一个。'
   },
   hp:{
     name:'神躯 / 神力', fallback:'躯', img:'stat_hp',
     用途:'HP（神躯）是战斗血量，归零则委托失败并受死亡惩罚；MP（神力）是释放技能/援助的消耗。',
-    来源:'HP/MP 由品阶 + 修为 + 装备 + 神格槽位决定上限；每次战斗前满血满蓝。',
+    来源:'HP/MP 由官阶 + 修为 + 装备 + 神格槽位决定上限；每次战斗前满血满蓝。',
     作用:'HP 在战斗中归零 → 扣香火钱 15%、侵蚀 +3、推进一日；MP 不足无法释放技能或呼神。',
     介绍:'外包阴神的神躯本质是借来的——你只是一个容器，神格是主要战斗力。所以 HP 归零你不会真死，只会被打回原形继续打杂工。'
   },
@@ -74,7 +74,7 @@ const STAT_INFO = {
 
 const UI = {
   view:'office',     // office | mission | battle | settle
-  tab:'desk',        // desk(案牍) | cult(修行) | yamen(神衙) | shop(商铺) | equip(装备) | me(我的)
+  tab:'desk',        // desk(帖架) | cult(修行) | yamen(无字司) | shop(商铺) | equip(装备) | me(我的)
   rt:null,           // 下凡运行时 {order, mid, node, ctx, lastResult}
   toast(msg){
     const t=h('div','toast',msg); $('toastLayer').appendChild(t);
@@ -118,7 +118,7 @@ const UI = {
     document.querySelectorAll('#tabbar .tab').forEach(b=>{
       b.classList.toggle('active', b.dataset.tab===this.tab);
     });
-    /* 有官遣单且不在案牍页时，案牍标签亮红点 */
+    /* 有官遣单且不在帖架页时，帖架标签亮红点 */
     const forced=Game.s.shelf.some(o=>{ const m=MISSIONS.find(x=>x.id===o.mid); return m&&m.forced; });
     $('dotDesk').style.display=(forced && this.tab!=='desk')?'block':'none';
   },
@@ -144,7 +144,7 @@ const UI = {
         <span class="sc-txt">${titleHTML}</span></div>`;
     };
     $('topStats').innerHTML =
-      chip('rank',    `<span class="k">品阶</span><span class="v">${rk.name}</span>`) +
+      chip('rank',    `<span class="k">官阶</span><span class="v">${rk.name}</span>`) +
       chip('calendar',`<span class="k">两界日历</span><span class="v">${s.month}<small>月</small> ${s.day}<small>日</small></span>`) +
       chip('cult',    `<span class="k">修为</span><span class="v">${s.cult}</span>`) +
       chip('money',   `<span class="k">香火钱</span><span class="v">${s.money}<small> 文</small></span>`) +
@@ -197,7 +197,7 @@ const UI = {
     if(typeof FX!=='undefined') FX.scanAvatars && FX.scanAvatars(ml);
   },
 
-  /* ================= 页一：案牍（工单架） ================= */
+  /* ================= 页一：帖架（帖） ================= */
   renderDesk(c){
     const s=Game.s, target=monthTarget(s.month);
     const kpi=h('div','panel kpi-panel');
@@ -205,11 +205,11 @@ const UI = {
     const kc=[
       {cls:'kc-merit'+(meritOk?' is-ok':' is-hot'), lab:'本月功过', val:`${s.merit}<em>/${target}</em>`, bg:'kc-bg1'},
       {cls:'kc-days',  lab:'本月还有', val:`${MONTH_DAYS - s.day + 1}<em> 日</em>`, bg:'kc-bg2'},
-      {cls:'kc-tasks', lab:'在册工单', val:`${s.shelf.length}<em> 张</em>`, bg:'kc-bg3'},
+      {cls:'kc-tasks', lab:'在架帖', val:`${s.shelf.length}<em> 张</em>`, bg:'kc-bg3'},
       {cls:'kc-strike'+(s.strikes?' is-hot':' is-ok'), lab:'记过', val:`${s.strikes}<em>/2</em>`, bg:'kc-bg4'}
     ];
     kpi.innerHTML=`
-      <h2>案头工单 <span class="sub">三十日一考 · 阎魔王亲阅</span>
+      <h2>案头帖 <span class="sub">三十日一考 · 阎魔王亲阅</span>
         ${s.tut&&s.tut.done?'<button class="tut-replay">重看指引</button>':''}</h2>
       <div class="kpi-grid">
         ${kc.map(c=>`<div class="kpi-cell ${c.cls}">
@@ -238,9 +238,9 @@ const UI = {
     c.appendChild(sp);
 
     const p=h('div','panel');
-    p.innerHTML=`<h2>工单架 <span class="sub">神仙们的脏活累活</span></h2>`;
+    p.innerHTML=`<h2>帖架 <span class="sub">神仙们的脏活累活</span></h2>`;
     if(!s.shelf.length){
-      p.appendChild(h('div','shelf-empty','案头空空如也。<br>去「神衙」闭目调息度过今日，明日兴许就有新工单了。'));
+      p.appendChild(h('div','shelf-empty','案头空空如也。<br>去「无字司」闭目调息度过今日，明日兴许就有新帖了。'));
     }
     s.shelf.forEach((o,idx)=>{
       const m=MISSIONS.find(x=>x.id===o.mid);
@@ -284,6 +284,7 @@ const UI = {
               ${rewardTags}
               <span class="tag tag-money">${Math.round(m.money*(o.bargain?1.5:1))} 文</span>
               <span class="tag tag-merit">功过 ${m.merit}</span>
+              ${(s.pledge&&s.pledge[m.god])?'<span class="tag" title="无字司神押簿：这位神已经押下的神格">押 '+s.pledge[m.god]+' 格</span>':''}
               ${m.forced?'<span class="tag tag-forced">官遣</span>':''}
             </div>
           </div>
@@ -301,7 +302,7 @@ const UI = {
         b.onclick=()=>Game.bargain(idx);
         acts.appendChild(b);
         const r=h('button','btn btn-ghost btn-sm','驳回');
-        r.onclick=()=>{ Game.reject(idx); this.toast('工单被你卷成一团丢进纸篓'); };
+        r.onclick=()=>{ Game.reject(idx); this.toast('帖被你卷成一团丢进纸篓'); };
         acts.appendChild(r);
       }
       card.appendChild(acts); p.appendChild(card);
@@ -309,9 +310,169 @@ const UI = {
     c.appendChild(p);
   },
 
+  /* ================= 境界 · 内劫 =================
+     官阶是别人给的位置，境界是自己拿命破的。
+     破法：烧库里存的格作薪，与自己的「旧我」一战；赢则上一层境，输或退，格子都回不来。 */
+  renderRealmPanel(c){
+    const s=Game.s, cur=Game.realmIndex(), curR=REALMS[cur], chk=Game.realmCheck();
+    const p=h('div','panel realm-panel');
+    const nextName = chk.maxed ? '—' : REALMS[chk.target].name;
+    p.innerHTML=`
+      <h2>境界 · 内劫 <span class="sub">第 ${cur+1} 境 / 共 ${REALMS.length}</span></h2>
+      <div class="realm-now">
+        <div class="realm-name">${curR.name}</div>
+        <div class="realm-desc">${curR.desc}</div>
+      </div>
+      <div class="realm-next">
+        <div class="rn-row"><span class="k">下一境</span><b>${nextName}</b>
+          <span class="v">${chk.maxed?'无名之上，再无可破':'官阶须至「'+RANKS[chk.gate].name+'」· 烧 '+chk.cost+' 格神格 · 划掉一段记忆'}</span></div>
+        <div class="rn-row"><span class="k">库中现格</span><b>${Game.ghLeft()}</b>
+          <span class="v">累计押下 ${s.ghTaken||0} 格 · 破境已烧 ${s.ghBurn||0} 格</span></div>
+      </div>`;
+    const btn=h('button','btn btn-indigo', chk.ok?`入内劫 · 破「${nextName}」`:'内劫未至');
+    btn.disabled=!chk.ok;
+    btn.style.width='100%'; btn.style.marginTop='10px';
+    btn.onclick=()=>this.startNeijie();
+    p.appendChild(btn);
+    p.appendChild(h('div','section-tip',
+      chk.ok?'劫里没有神仙帮你——呼神、援手一概不应。它认得你每一招，因为它就是你。'
+            :chk.why));
+    c.appendChild(p);
+  },
+
+  startNeijie(){
+    const chk=Game.realmCheck();
+    if(!chk.ok){ this.toast(chk.why); return; }
+    this.openConfirm('入内劫', `
+      劫中现形的，是你自己的旧我。<br>
+      先烧 <b style="color:var(--cinnabar)">${chk.cost}</b> 格神格作薪（库中现余 ${Game.ghLeft()} 格）——格一进炉就没了，成败都不退。<br>
+      赢了，「${REALMS[chk.target].name}」之境归你；输了，或半途退了，境仍停在「${REALMS[Game.realmIndex()].name}」。<br>
+      <span style="color:var(--ink-faint);font-size:13px">破了境，必得划掉一段记忆。这是代价，不是仪式。</span>`,
+      ()=>this.beginNeijie(), '入劫');
+  },
+
+  async beginNeijie(){
+    const chk=Game.realmCheck();
+    if(!chk.ok){ this.toast(chk.why); return; }
+    Game.burnCells(chk.cost);
+    const {node,ctx}=Game.neijieNode();
+    this.rt=null;
+    this.view='battle';
+    document.body.classList.add('in-flow');
+    $('tabbar').classList.add('hidden');
+    this.renderTop();
+    const res=await Battle.run(node, ctx);
+    await sleep(320);
+    this.view='office'; this.tab='cult';
+    document.body.classList.remove('in-flow');
+    if(res==='win'){
+      const nr=Game.breakRealm();
+      this.render();
+      this.toast(`内劫已破 · 境界升至「${nr.name}」`);
+      this.openNotice('内劫已破',
+        `你从劫里走出来的时候，身上多了一层。<br>
+         境界 <b style="color:var(--cinnabar)">${REALMS[chk.target-1].name} → ${nr.name}</b>：${nr.desc}<br>
+         <span style="color:var(--ink-faint);font-size:13px">烧掉 ${chk.cost} 格神格，库中现余 ${Game.ghLeft()} 格。</span>`,
+        ()=>this.openMemoryBurn());
+    }else if(res==='flee'){
+      this.render();
+      this.openNotice('内劫未破',
+        `你在劫里先退了半步，劫便散了。<br>
+         格子烧掉 ${chk.cost} 格，回不来；境仍停在「${REALMS[Game.realmIndex()].name}」。<br>
+         <span style="color:var(--ink-faint);font-size:13px">下一回，得再烧一遍。</span>`);
+    }else{
+      const {lostMoney,reviewed}=Game.deathPenalty();
+      Game.save();
+      this.render();
+      if(!reviewed){
+        this.openNotice('神躯溃散',
+          `旧我比你更认得你，它先一步按住了你的手。<br>
+           罚没香火钱 ${lostMoney} 文，功过 −15；烧掉的 ${chk.cost} 格也随劫散了。<br>
+           <span style="color:var(--ink-faint);font-size:13px">醒来时已在司里，册上照旧没有你的名字。</span>`);
+      }
+    }
+  },
+
+  /* 破境之后：划掉一段记忆。九条，划掉的只是划掉，字还在。 */
+  openMemoryBurn(){
+    const ml=$('modalLayer'); ml.innerHTML='';
+    const ov=h('div','overlay');
+    const box=h('div','paper m-box memo-modal');
+    box.innerHTML=`<h3>划掉一段记忆</h3>
+      <div style="font-size:14px;line-height:1.9;color:var(--ink-soft)">
+        境是你自己破的，代价得你自己出。<br>点一条，划掉它——往后你还知道自己忘了什么，只是记不起来了。
+      </div>
+      <div class="memo-pick"></div>
+      <div class="section-tip" style="margin-top:10px">划掉之后不可复原。九条划完，这世上就再没有你这个人了。</div>`;
+    const list=box.querySelector('.memo-pick');
+    MEMORIES.forEach(m=>{
+      const burned=Game.isMemoBurned(m.id);
+      const row=h('button','memo-item'+(burned?' gone':''),`<span class="memo-txt">${m.text}</span><span class="memo-mark">${burned?'已划':'划掉'}</span>`);
+      row.disabled=burned;
+      row.onclick=()=>{
+        Game.burnMemory(m.id);
+        ml.innerHTML=''; ml.classList.add('hidden');
+        this.toast('你把那段记忆划掉了。纸上的字还在，你想不起它的意思。');
+        this.render();
+      };
+      list.appendChild(row);
+    });
+    ov.appendChild(box); ml.appendChild(ov); ml.classList.remove('hidden');
+  },
+
+  /* ================= 神格库 =================
+     押来的神格堆在无字司库里：谁身上的，还剩几格，一眼看得见。 */
+  openVault(){
+    const s=Game.s;
+    const ml=$('modalLayer'); ml.innerHTML='';
+    const ov=h('div','overlay');
+    ov.onclick=(e)=>{ if(e.target===ov){ ml.innerHTML=''; ml.classList.add('hidden'); } };
+    const box=h('div','paper m-box ghv-modal');
+    const chk=Game.realmCheck();
+    const gods=Object.keys(GODS).filter(g=>{ const r=s.godsRel[g]; return r&&r.met; });
+    gods.sort((a,b)=>{
+      const pa=(s.pledge&&s.pledge[a])||0, pb=(s.pledge&&s.pledge[b])||0;
+      if(pa!==pb) return pb-pa;
+      return (TIER_ORDER[GODS[b].tier]||0)-(TIER_ORDER[GODS[a].tier]||0);
+    });
+    let html=`<div class="ghv-head">
+        <h3>神格库 <span class="ghv-close" title="合上">✕</span></h3>
+        <div class="ghv-tally">库中现存 <b>${Game.ghLeft()}</b> 格 ｜ 累计押下 <b>${s.ghTaken||0}</b> 格 ｜ 破境已烧 <b>${s.ghBurn||0}</b> 格</div>
+      </div>
+      <div class="ghv-list">`;
+    if(!gods.length){
+      html+=`<div class="section-tip">库里空着。去接帖——每位神仙递一帖，你就从它身上抽走一格。</div>`;
+    }
+    gods.forEach(g=>{
+      const gd=GODS[g];
+      const cap=POISE_CAP[gd.tier]||2;
+      const used=(s.pledge&&s.pledge[g])||0;
+      let cells='';
+      for(let i=0;i<cap;i++){
+        cells += i<used
+          ? `<i class="ghv-cell on" title="已押 · 取自${gd.name}">押</i>`
+          : `<i class="ghv-cell" title="未押 · 还在${gd.name}身上"></i>`;
+      }
+      html+=`<div class="ghv-row">
+          <div class="ghv-god">
+            <span class="ghv-name">${gd.name}</span>
+            <span class="tier-tag tier-${(gd.tier||'e').toLowerCase()}">${gd.tier||'E'}</span>
+            <span class="ghv-cnt">${used}/${cap}${used>=cap?' · 见底':''}</span>
+          </div>
+          <div class="ghv-cells">${cells}</div>
+        </div>`;
+    });
+    html+=`</div>
+      <div class="section-tip">${chk.maxed?'无名之上，再无可破。':`破「${REALMS[chk.target].name}」要烧 ${chk.cost} 格——库里的格，是你一步一步换来的命。`}</div>`;
+    box.innerHTML=html;
+    box.querySelector('.ghv-close').onclick=()=>{ ml.innerHTML=''; ml.classList.add('hidden'); };
+    ov.appendChild(box); ml.appendChild(ov); ml.classList.remove('hidden');
+  },
+
   /* ================= 页二：修行（神格盘 / 碎末凝格 / 妖丹 / 融合） ================= */
   renderCult(c){
     const s=Game.s, st=Stats.cur();
+    this.renderRealmPanel(c);
     const p=h('div','panel');
     p.innerHTML=`<h2>神格盘 <span class="sub">槽位 ${s.equipped.length}/${Stats.slots()}</span></h2>`;
     if(st.clash) p.appendChild(h('div','clash-warn','道争：兵⟷法、幽⟷生同嵌，神力上限 −20%（侵蚀 40+ 扩至 −30%）。鱼与熊掌，自己掂量。'));
@@ -341,7 +502,7 @@ const UI = {
 
     const list=h('div','gh-list');
     const owned=Object.keys(s.gh);
-    if(!owned.length) p.appendChild(h('div','section-tip','尚无神格。去「案牍」接工单给神仙们办差，神格就是你的工钱。'));
+    if(!owned.length) p.appendChild(h('div','section-tip','尚无神格。去「帖架」接帖给神仙们办差，神格就是你的工钱。'));
     owned.forEach(id=>{
       const g=GODHOODS[id], rec=s.gh[id];
       const eq=s.equipped.includes(id);
@@ -434,7 +595,7 @@ const UI = {
     }
     const pills=Object.entries(s.pills||{}).filter(([,n])=>n>0);
     if(!pills.length){
-      pp.appendChild(h('div','section-tip','尚无妖丹。击败妖魔类敌人可获得，或在工单奖励中获取。'));
+      pp.appendChild(h('div','section-tip','尚无妖丹。击败妖魔类敌人可获得，或在帖奖励中获取。'));
     }else{
       pills.forEach(([id,n])=>{
         const pl=PILLS[id]; if(!pl) return;
@@ -499,7 +660,7 @@ const UI = {
         b.onclick=()=>Game.fuse(f);
         list.appendChild(b);
       });
-      list.appendChild(h('div','section-tip','材料神格获取：主线支线任务直给 ｜ 与对应神明交情升档相赠（神衙送礼/接单）｜ 妖丹·凶丹入炉炼化随机出宝/仙品格。'));
+      list.appendChild(h('div','section-tip','材料神格获取：主线支线任务直给 ｜ 与对应神明交情升档相赠（无字司送礼/接单）｜ 妖丹·凶丹入炉炼化随机出宝/仙品格。'));
       fp.appendChild(list);
     }
     c.appendChild(fp);
@@ -543,13 +704,13 @@ const UI = {
     box.appendChild(cb); ov.appendChild(box); ml.appendChild(ov);
   },
 
-  /* ================= 页三：神衙（营造 / 杂货铺 / 募兵 / 休整） ================= */
+  /* ================= 页三：无字司（营造 / 杂货铺 / 募兵 / 休整） ================= */
   renderYamen(c){
     const s=Game.s;
     const hero=h('div','yamen');
     ASSET.bg(hero, 'ui_hero', 1);
     hero.innerHTML=`
-      <h2>两界交界·破神衙</h2>
+      <h2>两界交界·无字司</h2>
       <div class="ya-desc">
         衙门口的灯笼常年不灭，照得见活人，也照得见鬼。<br>
         营造设施、募点阴兵、闭目调息，都是给自己的打工路添几分底气。
@@ -564,7 +725,7 @@ const UI = {
 
     /* ---- 营造 ---- */
     const fp=h('div','panel');
-    fp.innerHTML=`<h2>神衙营造 <span class="sub">香火钱换硬实力</span></h2>`;
+    fp.innerHTML=`<h2>司署营造 <span class="sub">香火钱换硬实力</span></h2>`;
     Object.entries(FACILITIES).forEach(([key,f])=>{
       const lv=s.fac[key], maxed=lv>=f.levels.length;
       const next=maxed?null:f.levels[lv];
@@ -629,7 +790,7 @@ const UI = {
       <div class="sr-d">老道说他卖的都是「体制内淘汰下来的好东西」。
       法宝各只一件，购入后收入<b>背包</b>，须到「装备」页<b>穿戴</b>才生效；
       兵刃、护身、奇物<b>每栏只可佩一件</b>。
-      「礼单」上的物件买了送神明——在工单架点<b>神明头像</b>开档案送礼，好感到位，关键时刻有人搭手。
+      「礼单」上的物件买了送神明——在帖架点<b>神明头像</b>开档案送礼，好感到位，关键时刻有人搭手。
       闲置的物件老道也肯回收——只出<b>半价</b>，钱款两讫，概不退换。</div>`;
     c.appendChild(intro);
 
@@ -810,8 +971,8 @@ const UI = {
       <div class="me-seal"><img src="img/p_r${Math.min(s.rank||0,4)}.jpg" alt="你" decoding="async"></div>
       <div class="me-id">
         <div class="me-pname">名号 · <b>${s.pname||'无名'}</b></div>
-        <div class="me-rank">${rk.name}</div>
-        <div class="sr-d">第 ${s.month} 月 ${s.day} 日 ｜ 修为 <b>${s.cult}</b> ｜ 香火钱 <b style="color:var(--gold)">${s.money} 文</b> ｜ 人情 <b>${s.renqing}</b></div>
+        <div class="me-rank">无字司 · ${rk.name}<span style="margin-left:10px;opacity:.7;font-size:.9em">境界 · ${REALMS[Game.realmIndex()].name}</span></div>
+        <div class="sr-d">第 ${s.month} 月 ${s.day} 日 ｜ 修为 <b>${s.cult}</b> ｜ 香火钱 <b style="color:var(--gold)">${s.money} 文</b> ｜ 人情 <b>${s.renqing}</b> ｜ 经手神格 <b>${s.ghTaken||0}</b> 格</div>
       </div>`;
     idp.querySelector('.me-seal').onclick=()=>this.openPlayerPortrait();
     const sw=h('button','btn btn-sell btn-logout','返回登录页 · 更换名号');
@@ -875,7 +1036,7 @@ const UI = {
       gp.appendChild(row);
       gp.appendChild(h('div','section-tip','点神格可跳往「修行」页调整。'));
     }else{
-      gp.appendChild(h('div','section-tip','尚无神格在身。去「案牍」接工单吧。'));
+      gp.appendChild(h('div','section-tip','尚无神格在身。去「帖架」接帖吧。'));
     }
     c.appendChild(gp);
 
@@ -915,7 +1076,7 @@ const UI = {
            <span class="tag tag-merit">在役</span>`));
       });
     }else{
-      sp.appendChild(h('div','section-tip','尚无阴兵。去「神衙」招妖幡下招募。'));
+      sp.appendChild(h('div','section-tip','尚无阴兵。去「无字司」招妖幡下招募。'));
     }
     c.appendChild(sp);
 
@@ -934,6 +1095,10 @@ const UI = {
           <span class="codex-ico"><img src="img/icon_gods.jpg" alt="神明宗卷"></span>
           <span class="codex-label">神明宗卷<small>已识 ${metN} 位仙僚</small></span>
         </button>
+        <button class="codex-entry" id="btnGhVault" type="button">
+          <span class="codex-ico"><span class="vault-glyph">押</span></span>
+          <span class="codex-label">神格库<small>现存 ${Game.ghLeft()} 格 · 已烧 ${s.ghBurn||0} 格</small></span>
+        </button>
       </div>
       <div class="section-tip">交情至「相熟」，战斗关键时刻可呼叫其援助。送礼偏好：挚爱 +18 / 喜欢 +8 / 无感 +4 / 忌讳 +1，每日一礼。</div>`;
     rp.querySelector('#btnYaoguaiCodex').onclick=()=>{
@@ -951,6 +1116,7 @@ const UI = {
       try{ ASSET.demand(keys); }catch(e){}
       gate(keys,'恭请仙僚卷宗…').then(()=>this.openGodCodex());
     };
+    rp.querySelector('#btnGhVault').onclick=()=>this.openVault();
     Object.entries(GODS).forEach(([g,gd])=>{
       const rel=s.godsRel[g], met=rel&&rel.met;
       /* 只渲染已结识的；未解锁/未结识的完全隐藏 */
@@ -969,6 +1135,19 @@ const UI = {
       rp.appendChild(row);
     });
     c.appendChild(rp);
+
+    /* 记得的事：破境划掉的记忆留在这儿——字还在，想不起意思 */
+    const mp=h('div','panel memo-panel');
+    const burnedN=MEMORIES.filter(m=>Game.isMemoBurned(m.id)).length;
+    mp.innerHTML=`<h2>记得的事 <span class="sub">${MEMORIES.length-burnedN}/${MEMORIES.length} 段未被划掉</span></h2>`;
+    MEMORIES.forEach(m=>{
+      const burned=Game.isMemoBurned(m.id);
+      mp.appendChild(h('div','memo-line'+(burned?' gone':''),`<span class="memo-txt">${m.text}</span>`));
+    });
+    mp.appendChild(h('div','section-tip', burnedN
+      ? '划掉的那几条你还知道它们在那儿，只是记不起它们说了什么。'
+      : '这些是你身上唯一没被无字司收走的东西。破一境，划一条。'));
+    c.appendChild(mp);
   },
 
   /* ================= 下凡事件链 ================= */
@@ -988,14 +1167,14 @@ const UI = {
     try{ ASSET.demand(keys); }catch(e){}
     this._missionGuard=(this._missionGuard||0)+1;
     const token=this._missionGuard;
-    /* gate 已保证只 resolve 不 reject；再兜一层：任何意外都解锁并回滚，绝不死在工单架 */
+    /* gate 已保证只 resolve 不 reject；再兜一层：任何意外都解锁并回滚，绝不死在帖架 */
     gate(keys,'架起遁光，下凡途中…').then(()=>{
       try{
         this._startMissionRun(idx);
         this._missionLock=false;
         /* 看门狗：8 秒后若过场层与任务节点都没呈现、busy 却仍锁住，
            说明下凡链在某处意外中断（历史上 modalLayer.hidden 残留曾导致此死锁）。
-           强制复位回案牍并提示重试——玩家永远不需要靠刷新页面脱困 */
+           强制复位回帖架并提示重试——玩家永远不需要靠刷新页面脱困 */
         setTimeout(()=>{
           if(token!==this._missionGuard) return;   /* 已被更新的一次接单顶替 */
           const presented=document.querySelector('.m-intro')
@@ -1010,7 +1189,7 @@ const UI = {
       this._abortMission(idx, err);
     });
   },
-  /* 下凡流程任何环节炸掉时的兜底：复位状态、回案牍、给玩家可重试的提示 */
+  /* 下凡流程任何环节炸掉时的兜底：复位状态、回帖架、给玩家可重试的提示 */
   _abortMission(idx, err){
     this._missionLock=false;
     try{
@@ -1036,6 +1215,12 @@ const UI = {
     /* 顺序：下凡过场（场景图 → 任务故事）→ 委托神初见登场卷 → 进入剧情节点；
        场景底图提前挂到 mission 页，新手引导延后到进入节点后，避免被遮挡 */
     const m=this.mission();
+    /* 收押：这一帖按下神仙一格神格（同一单只押一次，续办不重复押） */
+    if(Game.pledgeGod(m.god, this.rt.order)){
+      const gd=(typeof GODS!=='undefined')?GODS[m.god]:null;
+      this.toast(`${gd?gd.name:'委托神'}在帖上按下一格神格作押 · 余 ${Game.poiseLeft(m.god)} 格`);
+      Game.save();
+    }
     const bgKey=ASSET.list['task_'+m.id]?'task_'+m.id:ASSET.sceneKey(m.chapter||Game.s.chapter||1);
     if(typeof FX!=='undefined'){ FX.setAmbient(null); FX.setScene(bgKey, .45); }
     const enterNode=()=>{
@@ -1204,21 +1389,21 @@ const UI = {
   showRankPromotion(fromRank,toRank){
     /* 各品阶职司一句话（变身幕介绍用；不入 data.js） */
     const RANK_DUTY=[
-      '两界杂差，按件计功',
-      '职司两界跑腿、昼夜勾魂',
-      '职司巡按地界、查访庙祀',
-      '职司文案簿册、佐理刑名',
-      '职司笔下判生死、定赏罚',
-      '职司推勘疑狱、覆审旧案',
-      '职司执律行刑、秋审定谳',
-      '职司佐理酆都、纠察百司',
-      '职司摄理一司、九卿之副'
+      '抄帖递话，扫地认门',
+      '记账见押，知谁押了几格',
+      '执笔定押，亲见神格离体',
+      '议价定偿，一帖几格由你',
+      '调库借格，库门半开',
+      '摄司派帖，可遣纸人办事',
+      '察神存亡，见谁将空',
+      '查库阅档，触及无字之册',
+      '摄司代掌，掌柜仍在'
     ];
     return new Promise(resolve=>{
       const oldR=RANKS[fromRank], newR=RANKS[toRank];
       const duty=RANK_DUTY[toRank]||'神职一新，恪恭厥职';
       const ed=(typeof RANK_EDICT!=='undefined'&&RANK_EDICT[toRank])||
-        {seal:'敕命',hao:'加官进禄',edict:`敕封「${newR.name}」，神格盘与工单容量随品阶扩充。`};
+        {seal:'朱批',hao:'加官进禄',edict:`朱批「${newR.name}」，格位与帖位随官阶扩充。`};
       const ml=$('modalLayer'); ml.innerHTML=''; ml.classList.remove('hidden');
 
       /* 预载实景与新旧官身立绘，保证变身幕不断流 */
@@ -1276,11 +1461,11 @@ const UI = {
         </div>
         <div class="rp-decree">
           <div class="rp-decree-inner">
-            <div class="rp-pre rp-l1">奉天承运&nbsp;&nbsp;幽冥帝君&nbsp;&nbsp;敕曰</div>
-            <div class="rp-rname rp-l2">敕封 <b>${newR.name}</b></div>
+            <div class="rp-pre rp-l1">奉天承运&nbsp;&nbsp;玉皇上帝&nbsp;&nbsp;批曰</div>
+            <div class="rp-rname rp-l2">朱批 <b>${newR.name}</b></div>
             <div class="rp-hao rp-l3">赐封号「<b>${ed.hao}</b>」</div>
             <div class="rp-edict rp-l4">${ed.edict}</div>
-            <div class="rp-sign">幽冥帝君　敕</div>
+            <div class="rp-sign">无字司　姓名阙</div>
             <div class="rp-seal"><span class="${sc.length>=4?'rp-seal4':'rp-seal2'}">${sealHtml}</span></div>
           </div>
         </div>
@@ -1295,7 +1480,7 @@ const UI = {
           </div>
           <div class="rp-flash"></div>
           <div class="rp-idcard">
-            <div class="rp-id-kicker">天 曹 换 骨 · 新 授 官 身</div>
+            <div class="rp-id-kicker">无 字 司 换 牌 · 新 授 官 身</div>
             <div class="rp-id-name">${newR.name}</div>
             <div class="rp-id-line"></div>
             <div class="rp-id-hao">「${ed.hao}」</div>
@@ -1304,7 +1489,7 @@ const UI = {
         </div>
         <div class="rp-final">
           <div class="rp-rays"><i></i><i></i><i></i></div>
-          <div class="rp-final-tag">幽 冥 敕 封</div>
+          <div class="rp-final-tag">朱 批 无 字</div>
           <div class="rp-ranks"><span class="rp-old">${oldR.name}</span><i class="rp-arrow">▶</i><span class="rp-new">${newR.name}</span></div>
           <div class="rp-hao-big">「${ed.hao}」</div>
           <div class="rp-gifts">${gifts.map(g=>`<i><label>${g[0]}</label><b>${g[1]}</b></i>`).join('')}</div>
@@ -1487,8 +1672,8 @@ const UI = {
         ch.appendChild(b);
       });
       wrap.appendChild(ch);
-      const quit=h('button','btn btn-quit','暂 离 回 衙');
-      quit.title='本次办理暂告段落，工单留在工单架，之后可重新接案（本幕进度从头计）';
+      const quit=h('button','btn btn-quit','暂 离 回 司');
+      quit.title='本次办理暂告段落，帖留在帖架，之后可重新接案（本幕进度从头计）';
       quit.onclick=()=>this.quitMission();
       wrap.appendChild(quit);
       if(this.rt.result){
@@ -1504,7 +1689,7 @@ const UI = {
     if(node.type==='quiz') this.renderQuiz(wrap,node);
     if(node.type==='game') this.renderGame(wrap,node);
     c.appendChild(wrap);
-    /* 画质升级：下凡情景底图——优先本工单专属场景图全屏，无则退本章过场图；清页签氛围层避免叠图 */
+    /* 画质升级：下凡情景底图——优先本帖专属场景图全屏，无则退本章过场图；清页签氛围层避免叠图 */
     if(typeof FX!=='undefined'){
       FX.setAmbient(null);
       FX.setScene(ASSET.list['task_'+m.id]?'task_'+m.id:ASSET.sceneKey(m.chapter||Game.s.chapter||1), .45);
@@ -1524,8 +1709,8 @@ const UI = {
     const qs=node.qs||[node];
     let qi=0;
     const box=h('div','quiz-box');
-    const quit=h('button','btn btn-quit','暂 离 回 衙');
-    quit.title='考校未完，工单留在工单架，之后可重新接案（本幕进度从头计）';
+    const quit=h('button','btn btn-quit','暂 离 回 司');
+    quit.title='考校未完，帖留在帖架，之后可重新接案（本幕进度从头计）';
     quit.onclick=()=>this.quitMission();
     const draw=()=>{
       box.innerHTML='';
@@ -1611,9 +1796,9 @@ const UI = {
       });
     };
     startRow.appendChild(btn);
-    const quit=h('button','btn btn-quit','暂 离 回 衙');
+    const quit=h('button','btn btn-quit','暂 离 回 司');
     quit.style.marginLeft='10px';
-    quit.title='关卡未破，工单留在工单架，之后可重新接案（本幕进度从头计）';
+    quit.title='关卡未破，帖留在帖架，之后可重新接案（本幕进度从头计）';
     quit.onclick=()=>this.quitMission();
     startRow.appendChild(quit);
     wrap.appendChild(startRow);
@@ -1703,14 +1888,14 @@ const UI = {
       this.renderMissionNode();
     }else if(res==='flee'){
       if(typeof Guide!=='undefined') Guide.act('missionFail');
-      this.endFail('你借遁光逃回神衙，委托黄了，神仙什么都不会给你。');
+      this.endFail('你借遁光逃回司，委托黄了，神仙什么都不会给你。');
     }else{
       if(typeof Guide!=='undefined') Guide.act('missionFail');
       const {lostMoney,reviewed}=Game.deathPenalty();
       this.view='office'; this.tab='desk';
       if(!reviewed){
         this.openNotice('神躯溃散',
-          `你被抬回神衙时只剩半缕残魂。罚没香火钱 ${lostMoney} 文，功过 −15。<br>醒来时已是新的一天，案头工单换了一批。`,
+          `你被抬回司时只剩半缕残魂。罚没香火钱 ${lostMoney} 文，功过 −15。<br>醒来时已是新的一天，案头帖换了一批。`,
           ()=>{ if(typeof Guide!=='undefined') Guide.act('noticeClosed'); });
       }
       this.render();
@@ -1727,7 +1912,7 @@ const UI = {
     this.render();
   },
 
-  /* 剧情中暂离：无惩罚、不跨天，工单留在架上，重接从头计 */
+  /* 剧情中暂离：无惩罚、不跨天，帖留在架上，重接从头计 */
   quitMission(){
     this.rt=null; this.view='office'; this.tab='desk';
     Game.s.busy=false;
@@ -1750,7 +1935,7 @@ const UI = {
       if(!reviewed){
         this.openNotice('长单·告一段落',
           `「${m.name}」<b>${actDone.title}</b>办完，人困神乏。<br>${GODS[m.god].name}传话："余下的事明日再办，案头单子给你留着。"<br>
-           <span style="color:var(--ink-faint);font-size:13px">明日到工单架点「续办下凡」继续（第 ${o.act+1}/${m.acts.length} 幕）。</span>`,
+           <span style="color:var(--ink-faint);font-size:13px">明日到帖架点「续办下凡」继续（第 ${o.act+1}/${m.acts.length} 幕）。</span>`,
           ()=>{ if(typeof Guide!=='undefined') Guide.act('noticeClosed'); });
       }
       this.render();
@@ -1776,11 +1961,11 @@ const UI = {
       const oldRank=s.rank;
       if(Game.promoteRank()){ promoFrom=oldRank; promoTo=s.rank; }
       mainMsg=`<div style="color:var(--cinnabar);margin-top:8px"><b>—— 第 ${m.chapter} 章终 ——</b><br>
-        一道明黄敕命自九霄直坠神衙——跪听封赏。</div>`;
+        一道明黄敕命自九霄直坠无字司——跪听封赏。</div>`;
     }else if(m.main){
       mainMsg=`<div style="color:var(--cinnabar);margin-top:6px"><b>—— 主线推进 ——</b></div>`;
     }
-    /* 移除已完成工单 */
+    /* 移除已完成帖 */
     s.shelf=s.shelf.filter(x=>x!==o);
     s.busy=false;
     this.view='settle';
@@ -1806,7 +1991,7 @@ const UI = {
     if(out.dshards && out.dshards.length) out.dshards.forEach(([g,n])=>{ rwdHtml+=`<br>同名碎片 <b>${GODS[g].name} +${n}</b>`; });
     if(out.pill) rwdHtml+=`<br>妖丹 <b>${PILLS[out.pill].name}</b>`;
     if(out.items&&out.items.length) out.items.forEach(id=>{ rwdHtml+=`<br>套装件 <b>${ITEMS[id].name}</b>（${SET_BONUS[ITEMS[id].set]?SET_BONUS[ITEMS[id].set].name:''}）`; });
-    wrap.innerHTML=`<h3>${m.long?'长单完结 · 回衙复命':'差使办妥 · 回衙复命'}</h3>
+    wrap.innerHTML=`<h3>${m.long?'长单完结 · 回司复命':'差使办妥 · 回司复命'}</h3>
       <div style="width:80px;height:80px;margin:6px auto 4px">${godAvatar(m.god,80)}</div>
       <div style="font-size:13px;color:var(--ink-faint);margin-bottom:6px">${GODS[m.god].name} 一揖到地</div>
       <div class="reward-line">${rwdHtml}</div>${mainMsg}`;
@@ -1822,7 +2007,7 @@ const UI = {
         `神格入体却暂时沉寂。可在「修行」页花费香火钱「参悟」，提高觉醒机会。`));
     }
     if(gh.insight) wrap.appendChild(h('div','section-tip',`感悟累积至 ${Math.round(gh.insight*100)}%，再得同格神格将更易觉醒。`));
-    const b=h('button','btn btn-primary btn-lg','回神衙');
+    const b=h('button','btn btn-primary btn-lg','回司');
     b.onclick=()=>{
       this.view='office'; this.tab='desk';
       Game.advanceDay();   // 可能触发月末考核（内部弹窗）
@@ -1855,6 +2040,7 @@ const UI = {
     b.style.marginTop='12px';
     b.onclick=()=>{ ml.innerHTML=''; onClose&&onClose(); };
     box.appendChild(b); ov.appendChild(box); ml.appendChild(ov);
+    ml.classList.remove('hidden');
   },
 
   /** 二次确认弹窗：onOk 在点确认后执行 */
@@ -1872,6 +2058,7 @@ const UI = {
     cancel.onclick=close;
     box.appendChild(ok); box.appendChild(cancel);
     ov.appendChild(box); ml.appendChild(ov);
+    ml.classList.remove('hidden');
   },
 
   /* ================= 神仙图鉴 ================= */
@@ -1892,7 +2079,7 @@ const UI = {
     const grid=box.querySelector('.cx-grid');
     const met=Object.keys(GODS).filter(g=>{ const r=s.godsRel[g]; return r&&r.met; });
     if(!met.length){
-      grid.innerHTML='<div class="section-tip">尚未结识任何神仙。接下工单下凡办差，自有神仙与你打交道。</div>';
+      grid.innerHTML='<div class="section-tip">尚未结识任何神仙。接下帖下凡办差，自有神仙与你打交道。</div>';
     }
     met.forEach(g=>{
       const gd=GODS[g];
@@ -2053,7 +2240,7 @@ const UI = {
     const box=h('div','paper');
     box.style.width='380px'; box.style.maxWidth='90vw'; box.style.textAlign='center';
     box.innerHTML=`
-      <h3 style="margin-bottom:10px">暂退神衙？</h3>
+      <h3 style="margin-bottom:10px">暂退无字司？</h3>
       <div style="font-size:14px;line-height:2;color:var(--ink)">
         当前名号 <b style="color:var(--cinnabar-deep)">${Game.s.pname||'无名'}</b> 的进度会先落档，<br>
         下次用同名号登录即可继续，不会丢失。
@@ -2084,7 +2271,7 @@ const UI = {
       <div class="cx-zoom pp-zoom">
         <div class="cx-zoom-face"><img alt="${rk.name}" src="img/p_r${robeIdx}.jpg" decoding="async" onload="this.classList.add('ok')"></div>
         <div class="cx-zoom-name">你 · ${rk.name}</div>
-        <div class="pp-line">地府考公落榜，按了一纸《阴阳两界劳务契》，发配两界交界的破神衙——无编制的阴神，工单照接，香火照挣，转正遥遥。</div>
+        <div class="pp-line">地府考公落榜，按了一纸《阴阳两界劳务契》，发配两界交界的无字司——无编制的阴神，帖照接，香火照挣，转正遥遥。</div>
         <div class="pp-meta">第 ${s.month} 月 ${s.day} 日 ｜ 修为 ${s.cult} ｜ 神格位 ${rk.slots} ｜ 可领 ${rk.tierCap} 品神格</div>
         <div class="cx-zoom-hint">轻触任意处合上</div>
       </div>`;
@@ -2204,7 +2391,7 @@ const UI = {
     box.appendChild(bodyEl);
     /* 卷尾注脚：结案所获 */
     const rv=m.reward||{};
-    let foot='案卷归档 · 两界交界破神衙存照';
+    let foot='案卷归档 · 两界交界无字司存照';
     if(rv.gh) foot='结案所获：神格「'+GODHOODS[rv.gh].name+'」 · '+foot;
     box.appendChild(h('div','ss-foot',foot));
     ov.appendChild(box); ml.appendChild(ov);
@@ -2333,6 +2520,13 @@ const UI = {
           <div style="font-size:12px;color:var(--ink-faint)">${gd.title}</div>
         </div>
       </div>
+      ${(()=>{
+        const cap=(typeof POISE_CAP!=='undefined')?(POISE_CAP[gd.tier]||2):2;
+        const used=(s.pledge&&s.pledge[g])||0;
+        return `<div class="gm-block"><div class="gm-label">神押簿</div>
+          <div style="font-size:13px">已押 <b style="color:var(--cinnabar)">${used}</b> 格 ／ 神格存量 <b>${cap}</b> 格
+          <span style="margin-left:8px;color:var(--ink-faint);font-size:12px">${used>=cap?'已经见底——再没有可押的了':'每递一帖，无字司便从这儿抽走一格'}</span></div></div>`;
+      })()}
       ${unlocked?`<div class="gm-block gm-intro">
         <div class="gm-label">登场小传</div>
         <div class="gm-intro-text">${gd.intro||''}</div>
@@ -2355,7 +2549,7 @@ const UI = {
            <div class="gm-gifts"><b>行囊中的礼物</b>${giftToday?'<span style="color:var(--ink-faint);font-size:12px"> · 今日已送过，明日再来</span>':''}</div>
            <div class="gift-list"></div>
            ${gifts.length?'':'<div class="section-tip">行囊中没有礼物。去「商铺 · 礼单」购些心意。</div>'}`
-        : `<div class="section-tip">${unlockTxt||'尚未结识此神。接下其工单，便算打上了交道。'}</div>`}`;
+        : `<div class="section-tip">${unlockTxt||'尚未结识此神。接下其帖，便算打上了交道。'}</div>`}`;
     const gl=box.querySelector('.gift-list');
     if(gl){
       gifts.forEach(id=>{
@@ -2790,7 +2984,7 @@ function floatNum(sel,text,color){
   setTimeout(()=>s.remove(),1000);
 }
 function facEff(n){
-  return n.wakeBonus?`觉醒率 +${n.wakeBonus*100}%`:n.shelf?'工单架 +1':n.mana?'神力上限 +'+n.mana:n.cap?'阴兵编制 +1':'';
+  return n.wakeBonus?`觉醒率 +${n.wakeBonus*100}%`:n.shelf?'帖架 +1':n.mana?'神力上限 +'+n.mana:n.cap?'阴兵编制 +1':'';
 }
 function itemGradeCls(g){
   return g==='仙品'?'xian':g==='宝品'?'bao':g==='灵品'?'ling':'fan';
