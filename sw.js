@@ -11,8 +11,8 @@
    2) 同步抬 index.html 里 css/js/manifest 的 ?v= 与下方 ASSET_VER（换 URL 让赖着不更新的旧 SW 也强制走网络拿新档）
    图片桶 IMG 固定名跨版本存活：发版只清代码桶，已缓存图片不再被清——
    教训：v33 抬号删旧桶把用户已缓存图片全清了，慢网络等于每次发版全量重拉（v34 修正） */
-const VERSION='xw-v46';
-const ASSET_VER='20261222a';
+const VERSION='xw-v47';
+const ASSET_VER='20261222b';
 const RT='xw-runtime-'+VERSION;
 const IMG='xw-img';
 /* 判定"图片类"URL：本站 img/ 与 CDN 字体/引擎——进 IMG 桶；代码进 RT 桶 */
@@ -23,7 +23,7 @@ const CORE=[
   './js/fx.js?v='+ASSET_VER,'./js/state.js?v='+ASSET_VER,'./js/sfx.js?v='+ASSET_VER,
   './js/battle.js?v='+ASSET_VER,'./js/minigames.js?v='+ASSET_VER,'./js/ui.js?v='+ASSET_VER,
   './js/guide.js?v='+ASSET_VER,'./js/main.js?v='+ASSET_VER,
-  './img/p_r0.jpg','./img/cover.webp',
+  './img/p_r0.jpg','./img/cover2.webp',
   './img/icon-192.png','./img/icon-512.png','./img/icon-maskable-512.png','./img/apple-touch-icon.png',
 ];
 

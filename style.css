@@ -2743,13 +2743,18 @@ body.rp-shake #app{animation:emShake .46s cubic-bezier(.36,.07,.19,.97) both}
 }
 .login-bg{
   position:absolute;inset:-4%;z-index:0;
-  background:#1a1510 url('img/cover.webp') center/cover no-repeat;
+  background:#1a1510 url('img/cover2.webp') center/cover no-repeat;
   will-change:transform;
   animation:
     loginBgIn 1.4s ease-out both,
     bgKenburns 46s ease-in-out 1.4s infinite alternate;
 }
 @keyframes loginBgIn{from{opacity:0;transform:scale(1.04)}to{opacity:1}}
+/* 竖屏：16:9 宣发图竖切只剩中间一条（主角脸与标题都出画），
+   改用单独裁好的竖构图（主角 + 跑腿令 + 天庭打工人木牌） */
+@media (orientation:portrait){
+  .login-bg{background-image:url('img/cover2p.webp')}
+}
 /* 缓慢推拉摇移：电影感，不露边（inset -4% + scale 兜底） */
 @keyframes bgKenburns{
   0%  {transform:scale(1.07) translate3d(-1.2%,-.6%,0)}
@@ -2828,9 +2833,9 @@ body.rp-shake #app{animation:emShake .46s cubic-bezier(.36,.07,.19,.97) both}
   position:absolute;inset:0;z-index:1;pointer-events:none;
   transition:background .45s ease;
 }
-/* 封面屏：不压暗，背景古画完整呈现（底部"轻触进入"自带深色 text-shadow，无需渐变衬底） */
+/* 封面屏：背景古画完整呈现；仅底部压一层极淡的墨，保证「轻触点卯」压在金色题字上也读得清 */
 .login-overlay.is-cover .login-veil{
-  background:none;
+  background:linear-gradient(0deg, rgba(10,8,4,.52) 0%, rgba(10,8,4,.16) 13%, rgba(10,8,4,0) 26%);
 }
 /* 登录卡屏：彻底不要遮罩阴影，背景古画原样露出，只剩一张干净的登录卡片 */
 .login-overlay.is-login .login-veil{
