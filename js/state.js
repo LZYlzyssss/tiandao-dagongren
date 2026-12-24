@@ -9,6 +9,8 @@ const SAVE_KEY = 'tiandao_dagongren_v3';
    SAVE_KEY 仅用于把旧单档“起名认领”进名册，认领后删除 */
 const ROSTER_KEY  = 'tiandao_dagongren_v3__roster';
 const SLOT_PREFIX = 'tiandao_dagongren_v3__slot__';
+/* 天曹特批：开发验收用的成品号名号。名册里没有此名时，点卯即生成满档 */
+const SEED_NAME = '天曹特批';
 /* 首次获得整格的修为收益（v3 神格不再单列 cult 字段，按品质给） */
 const GH_CULT = { '凡':10, '灵':20, '宝':35, '仙':60 };
 
@@ -83,6 +85,78 @@ const Game = {
     if(!meta) return;
     const name=meta.name;
     this.newGame(name);
+  },
+  /* ================= 天曹特批 · 成品号 =================
+     仅供验收后期内容：官阶与境界双轨到顶、诸神全收全押、诸妖全录、
+     五章主线支线全结。名号对上 SEED_NAME 且名册里还没有时才生成。 */
+  seedEndgame(name){
+    name=(name||'').trim();
+    if(this.validName(name)||this.findName(name)) return false;
+    this.slotId=this._newId();
+    this.newGame(name);
+    const s=this.s;
+
+    /* 双轨到顶：官阶由玉帝朱批，境界拿记忆换——这里两条都走完 */
+    s.rank=RANKS.length-1;
+    s.realm=REALMS.length-1;
+    s.memoBurned=MEMORIES.slice(0,s.realm).map(m=>m.id);
+
+    /* 库：诸神押满（每格按品阶上限），破境烧掉的格按 REALM_COST 全扣 */
+    s.pledge={}; s.ghTaken=0;
+    Object.keys(GODS).forEach(k=>{
+      const cap=POISE_CAP[GODS[k].tier]||2;
+      s.pledge[k]=cap; s.ghTaken+=cap;
+    });
+    s.ghBurn=REALM_COST.reduce((a,b)=>a+b,0);
+
+    /* 神格：诸神之格全收且全醒（含融合产物，修行页可见全套） */
+    s.gh={};
+    Object.keys(GODHOODS).forEach(id=>{ s.gh[id]={awakened:true,insight:0,sleep:0}; });
+
+    /* 人脉：诸神结识，交情拉到最高一档 */
+    s.godsRel={};
+    const favMax=FAVOR_LEVELS[FAVOR_LEVELS.length-1].v;
+    Object.keys(GODS).forEach(k=>{ s.godsRel[k]={met:1,favor:favMax}; });
+
+    /* 剧情：演到第五章，主线与支线全部结案 */
+    s.chapter=5;
+    s.mainDone={}; s.sideDone={};
+    MISSIONS.forEach(m=>{
+      if(m.main) s.mainDone[m.main]=true;
+      if(m.side) s.sideDone[m.side]=true;
+    });
+
+    /* 妖鬼收集录：一本全录 */
+    s.enemyMet={};
+    Object.keys(ENEMIES).forEach(id=>{ s.enemyMet[id]={n:1}; });
+
+    /* 家底：钱、功过、修为、碎末、妖丹、法宝、设施、阴兵 */
+    s.money=999999; s.merit=999; s.renqing=999; s.cult=999;
+    s.shards={ bing:99, fa:99, you:99, huo:99, sheng:99 };
+    Object.keys(PILLS).forEach(id=>{ s.pills[id]=9; });
+    Object.keys(ITEMS).forEach(id=>{ s.bag[id]=true; });
+    s.wear={ weapon:'zhuxian', armor:'hechang', trinket:'kunlun' };
+    s.fac={ shrine:FACILITIES.shrine.levels.length, desk:FACILITIES.desk.levels.length,
+            incense:FACILITIES.incense.levels.length, banner:FACILITIES.banner.levels.length };
+    s.soldiers=['duwei','xiaojiang'];
+    s.tut={ done:true, stage:'done' };
+    s.busy=false; s.refining=null; s.erode=0; s.gameOver=false;
+
+    /* 神格盘：按品阶挑最强的几格镶上（槽位随官阶自动扩容） */
+    Stats.recalc();
+    const qRank={ '仙':4, '宝':3, '灵':2, '凡':1 };
+    s.equipped=Object.keys(s.gh)
+      .sort((a,b)=>((qRank[(GODHOODS[b]||{}).q]||0)-(qRank[(GODHOODS[a]||{}).q]||0)))
+      .slice(0, Stats.slots());
+
+    Stats.recalc();
+    s.hp=Stats.cur().maxHp;
+    s.shelf=[];            /* 建号时刷出来的新手帖一并清掉：主线支线都结了，帖架干净 */
+    Shelf.refresh();
+    this.save();
+    this.roster.push(this._metaFromSave(this.slotId,name));
+    this.saveRoster();
+    return true;
   },
   /* 返回名册（换个名号）前调用：清内存当前档 */
   logout(){ this.s=null; this.slotId=null; },

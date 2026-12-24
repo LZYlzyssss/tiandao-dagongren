@@ -353,6 +353,12 @@ const Login={
       const name=inp.value;
       const err=Game.validName(name);
       if(err){ hint.textContent=err; inp.focus(); return; }
+      /* 天曹特批：名册里还没有此名时，点卯即生成满档成品号（验收用） */
+      if(name.trim()===SEED_NAME && !Game.findName(name.trim())){
+        if(!Game.seedEndgame(name.trim())){ hint.textContent='特批号生成失败，请再点一次'; return; }
+        this._afterEnter('continue');
+        return;
+      }
       const meta=Game.findName(name);
       if(meta) this.renderSlot(meta); else this.renderNew(name.trim());
     };
